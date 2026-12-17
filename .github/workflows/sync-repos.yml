@@ -1,0 +1,39 @@
+name: Sync Repos (weekly star snapshot)
+
+on:
+  schedule:
+    - cron: "0 1 * * 1" # 每周一 09:00 (UTC+8)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+  WORKDIR: apps/app
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Sync trending repos → assets/data/trending.json
+        working-directory: ${{ env.WORKDIR }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: dart run tool/sync_repos.dart
+      - name: Open PR when data changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(data): weekly star snapshot sync"
+          title: "chore(data): weekly star snapshot sync"
+          body: "自动化任务：通过 GitHub Search API 抓取近 7 天热门开源仓库，写入 `apps/app/assets/data/trending.json`。"
+          branch: bot/sync-repos
+          delete-branch: true
