@@ -1,0 +1,66 @@
+name: Deploy Web (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/app/**"
+      - ".github/workflows/deploy-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+  WORKDIR: apps/app
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Pub get
+        working-directory: ${{ env.WORKDIR }}
+        run: flutter pub get
+      - name: Build web (wasm)
+        id: wasm
+        working-directory: ${{ env.WORKDIR }}
+        continue-on-error: true
+        run: flutter build web --release --wasm --base-href /xiao-github-shu/
+      - name: Fallback build web (canvaskit)
+        if: steps.wasm.outcome == 'failure'
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          echo "::warning::wasm build failed, falling back to canvaskit"
+          flutter build web --release --base-href /xiao-github-shu/
+      # SPA 深链回退：GitHub Pages 没有服务端 rewrite，404 时回 index.html，
+      # go_router 的 path URL（无 #）深链即可直接打开。
+      - name: SPA 404 fallback
+        run: cp ${{ env.WORKDIR }}/build/web/index.html ${{ env.WORKDIR }}/build/web/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.WORKDIR }}/build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
