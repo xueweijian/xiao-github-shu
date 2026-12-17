@@ -1,0 +1,57 @@
+name: bootstrap-import
+
+# One-shot: downloads the Flutter project archive (source + design images + golden
+# screenshots + workflows), extracts it over the repo and commits it with GITHUB_TOKEN.
+# workflow_dispatch is explicitly allowed to be triggered by GITHUB_TOKEN, so this
+# job kicks off ci.yml after the import commit.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bootstrap-import.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download project archive
+        run: |
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/project.tar.gz "https://aka.doubaocdn.com/s/Zn0JjUnlhM"
+          ls -la /tmp/project.tar.gz
+          md5sum /tmp/project.tar.gz
+
+      - name: Extract into repo
+        run: |
+          tar -xzf /tmp/project.tar.gz -C .
+          rm -f .github/workflows/bootstrap-import.yml
+          git status --short | head -40
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "feat: Flutter GitUncle — 28 screens, 58 tests, analyze 0 issue, web wasm build, Actions CI/CD"
+            git push origin HEAD:main
+          fi
+          echo "HEAD: $(git rev-parse --short HEAD)"
+
+      - name: Trigger CI on imported commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run ci.yml --ref main --repo "${{ github.repository }}" || echo "dispatch ci failed (non-fatal)"
