@@ -10,29 +10,37 @@
 
 ## 1. 默认技术栈（可逆，变更需在 PR 中说明理由）
 
-- Web-first：React 19 + TypeScript + Vite + Tailwind CSS
-- Android：Capacitor 封装
+**App 性能优先：Expo / React Native 一套代码双端。**
+
+- 框架：Expo SDK（最新版）+ Expo Router（文件路由，Web 端自动映射 URL）+ react-native-web 输出 H5
+- 渲染：Android 端为 React Native 原生控件渲染（**不是 WebView**，不使用 Capacitor）
+- 语言与样式：TypeScript；NativeWind（Tailwind）或 Tamagui，保证同一套样式跨端
+- 性能：长列表用 @shopify/flash-list，图片用 expo-image；注意 H5 首屏体积
 - 包管理：pnpm；Node 22
 - 仓库名暂不改（`xiao-github-shu`）
+
+> 历史记录：曾评估 Web-first + Capacitor（WebView），因 App 性能要求改为 RN；如需回退需在 PR 中给出数据。
 
 ## 2. CI/CD 必须用 GitHub Actions
 
 - 公开仓库标准 runner 免费且不限分钟数，所有构建 / 测试 / 发布都在 Actions 完成
 - 流水线：`ci.yml`（PR 门禁）、`deploy-web.yml`（H5 发布）、`release-android.yml`（tag 出 APK/AAB）、`sync-repos.yml`（定时数据任务）
+- Android 构建走 `npx expo prebuild --platform android` + `./gradlew assembleRelease`，**不使用付费 EAS Build**；Keystore 只放 Secrets
+- H5 走 `npx expo export -p web`（static）部署
 - 密钥只放 GitHub Secrets，绝不入库
 - 构建产物缺失必须失败（`if-no-files-found: error`），不允许静默通过
 
 ## 3. 测试是硬要求
 
-- 单元 / 组件测试：Vitest + Testing Library
-- 端到端：Playwright（关键路径：发现流 → 详情 → 登录 → 发布）
+- 单元 / 组件测试：jest-expo + @testing-library/react-native
+- 端到端：Playwright（Web 端关键路径：发现流 → 详情 → 登录 → 发布）；Android 端可用 Maestro（可选）
 - PR 门禁：typecheck + lint + 测试 + 构建冒烟全部通过才可合并
 - 关键逻辑（排序、涨星计算、格式化）必须有测试覆盖
 
 ## 4. 视觉验收必须截图比对
 
 - 设计图是唯一视觉事实来源：`design/originals/`
-- 每个页面完成后，用 Playwright 在移动端视口（如 390×844）截图，**逐页与设计图并排比对**
+- 每个页面完成后，在移动端视口（如 390×844）截图，**逐页与设计图并排比对**
 - 比对结果写入 PR 描述：一致 / 差异项 / 差异原因
 - 未截图比对的页面不算完成
 
