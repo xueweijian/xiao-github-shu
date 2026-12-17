@@ -1,0 +1,6 @@
+
+# build outputs
+apps/app/build/
+apps/app/.dart_tool/
+apps/app/android/.gradle/
+apps/app/android/local.properties

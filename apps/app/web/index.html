@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+  <!-- 基础 SEO：Flutter 是 Canvas 渲染，这里用静态 HTML 壳 + meta/JSON-LD 把核心信息喂给爬虫 -->
+  <title>小github叔 GitUncle — 把 GitHub 做成小红书，先看效果再逛源码</title>
+  <meta name="description" content="小github叔 GitUncle 是中国首家小红书形态的开源项目发现社区：AI 说人话、涨星热榜、水军鉴定、开源斗兽场、傻瓜式下载、私密笔记。">
+  <meta name="keywords" content="GitHub,开源项目,小github叔,GitUncle,开源发现,涨星热榜,AI说人话,开源平替,Awesome">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FFF1EC">
+  <link rel="canonical" href="https://xueweijian.github.io/xiao-github-shu/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="小github叔 GitUncle">
+  <meta property="og:title" content="小github叔 GitUncle — 先看效果，再逛源码">
+  <meta property="og:description" content="把 GitHub 做成小红书：AI 说人话、涨星热榜、水军鉴定、开源斗兽场，小白也能逛开源。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="小github叔 GitUncle">
+  <meta name="twitter:description" content="把 GitHub 做成小红书：先看效果，再逛源码。">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GitUncle">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "小github叔 GitUncle",
+    "alternateName": "GitUncle",
+    "url": "https://xueweijian.github.io/xiao-github-shu/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, Android",
+    "inLanguage": "zh-CN",
+    "description": "中国首家小红书形态的开源项目发现社区：先看效果，再逛源码。",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+  }
+  </script>
+
+  <style>
+    html, body { margin: 0; height: 100%; background: linear-gradient(135deg, #FFF4EC 0%, #FFE9F0 45%, #EAF4FF 100%); }
+    #seo-shell { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: #14161A; text-align: center; padding: 24px; }
+    #seo-shell h1 { font-size: 28px; margin: 0 0 8px; font-weight: 800; }
+    #seo-shell p { margin: 0 0 6px; color: #5B616E; font-size: 15px; }
+    #seo-shell .dots { margin-top: 18px; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #FFD5C8; border-top-color: #FF5A36; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .seo-text { position: absolute; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <!-- 首屏静态壳：Flutter 引擎加载完（约 1~2s）后由引擎接管；同时给爬虫/无 JS 环境提供可读内容 -->
+  <div id="seo-shell">
+    <h1>小github叔 GitUncle</h1>
+    <p>先看效果，再逛源码 — 中国首家小红书形态的开源发现社区</p>
+    <p>AI 说人话 · 涨星热榜 · 水军鉴定 · 开源斗兽场 · 傻瓜式下载</p>
+    <div class="dots" aria-hidden="true"></div>
+    <noscript>
+      <p>请启用 JavaScript 以使用 GitUncle 的完整交互体验。</p>
+    </noscript>
+  </div>
+  <main class="seo-text" aria-hidden="true">
+    <h2>发现页</h2>
+    <p>像刷小红书一样逛 GitHub：每个项目先看效果，再逛源码。AI 说人话帮你把英文 README 讲成一句人话。</p>
+    <h2>涨星热榜</h2>
+    <p>总榜、1 天、3 天、7 天、黑马榜、开源斗兽场，每天记录 Star 快照。</p>
+    <h2>开源斗兽场</h2>
+    <p>同类开源项目多维 PK、投票站队；开源平替一键搜帮你找到付费软件的免费替代。</p>
+    <h2>更多玩法</h2>
+    <p>每日盲盒、极客成分名片、私密笔记、Star 宝库、组队求贤、许愿池、垃圾佬 NAS 专区、傻瓜式下载、AI 伴读源码、泛开源可视化。</p>
+  </main>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var shell = document.getElementById('seo-shell');
+      if (shell) shell.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
