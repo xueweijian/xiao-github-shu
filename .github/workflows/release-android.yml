@@ -28,7 +28,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-      - name: Decode keystore (secrets: ANDROID_KEYSTORE_BASE64)
+      - name: "Decode keystore (secret ANDROID_KEYSTORE_BASE64)"
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
