@@ -1,0 +1,37 @@
+name: bootstrap-import
+
+on:
+  push:
+    paths:
+      - .github/workflows/bootstrap-import.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download archive
+        run: |
+          curl -fL --retry 3 -o /tmp/import.tar.gz "https://aka.doubaocdn.com/s/pSfy45IL1c"
+          md5sum /tmp/import.tar.gz
+          mkdir -p /tmp/import && tar -xzf /tmp/import.tar.gz -C /tmp/import
+      - name: Sync files
+        run: |
+          rsync -a --delete --exclude '.github/workflows' --exclude '.git' /tmp/import/ ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then echo "no changes"; else git commit -m "chore: import Round-4/Round-5 Flutter worktree (83b93c9)"; fi
+          git push origin HEAD:main
+      - name: Trigger CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main
