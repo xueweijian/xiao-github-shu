@@ -20,13 +20,15 @@ concurrency:
 env:
   FLUTTER_VERSION: "3.50.3"
   WORKDIR: apps/app
+  BASE_HREF: /xiao-github-shu/
+  WEB_DIST: build/web
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
@@ -39,21 +41,26 @@ jobs:
         id: wasm
         working-directory: ${{ env.WORKDIR }}
         continue-on-error: true
-        run: flutter build web --release --wasm --base-href /xiao-github-shu/
+        run: flutter build web --release --wasm --base-href "${{ env.BASE_HREF }}"
       - name: Fallback build web (canvaskit)
         if: steps.wasm.outcome == 'failure'
         working-directory: ${{ env.WORKDIR }}
         run: |
           echo "::warning::wasm build failed, falling back to canvaskit"
-          flutter build web --release --base-href /xiao-github-shu/
-      # SPA 深链回退：GitHub Pages 没有服务端 rewrite，404 时回 index.html，
-      # go_router 的 path URL（无 #）深链即可直接打开。
+          flutter build web --release --base-href "${{ env.BASE_HREF }}"
       - name: SPA 404 fallback
-        run: cp ${{ env.WORKDIR }}/build/web/index.html ${{ env.WORKDIR }}/build/web/404.html
-      - uses: actions/configure-pages@v5
+        working-directory: ${{ env.WORKDIR }}
+        run: cp "${{ env.WEB_DIST }}/index.html" "${{ env.WEB_DIST }}/404.html"
+      - name: Validate web artifact
+        working-directory: ${{ env.WORKDIR }}
+        run: |
+          test -f "${{ env.WEB_DIST }}/index.html"
+          grep -q "base href" "${{ env.WEB_DIST }}/index.html"
+          test -f "${{ env.WEB_DIST }}/404.html"
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ env.WORKDIR }}/build/web
+          path: ${{ env.WORKDIR }}/${{ env.WEB_DIST }}
 
   deploy:
     needs: build
@@ -63,4 +70,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
