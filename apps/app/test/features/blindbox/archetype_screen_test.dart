@@ -15,6 +15,19 @@ void main() {
     expect(find.text('生成分享图'), findsOneWidget);
   });
 
+  testWidgets('成分标签胶囊文案完整可见，不被裁切', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: const ArchetypeScreen()),
+      ),
+    );
+
+    expect(find.text('#深夜逛开源'), findsOneWidget);
+    expect(find.text('#AI重度用户'), findsOneWidget);
+    expect(find.text('#工具收集癖'), findsOneWidget);
+    expect(find.text('#自部署上瘾'), findsOneWidget);
+  });
+
   testWidgets('成分占比三条进度条和为 100；含伪二维码绘制', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

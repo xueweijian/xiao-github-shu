@@ -76,3 +76,39 @@ final hotReposProvider = Provider<List<Repo>>((ref) {
   if (feed != null && feed.isRemote) return feed.repos;
   return ref.watch(allReposProvider);
 });
+
+/// 详情页展示态：[repo] 为当前渲染仓库（种子先行，远端成功后升级）；[source]='remote'|'seed'；
+/// [error] 记录兜底原因；[remoteLoading] 表示远端详情尚未返回。
+class RepoDetailState {
+  const RepoDetailState({required this.repo, required this.source, this.error, this.remoteLoading = false});
+  final Repo? repo;
+  final String source;
+  final String? error;
+  final bool remoteLoading;
+  bool get isRemote => source == 'remote';
+}
+
+/// 详情远端通路：按 repoId 先在 allRepos 里定位种子 / 已发布仓库的 fullName，再 `fetch` 远端详情。
+final repoDetailRemoteProvider = FutureProvider.family<RepoFeedResult, String>((ref, repoId) async {
+  final seed = ref.watch(allReposProvider).where((r) => r.id == repoId).firstOrNull;
+  final fullName = seed?.fullName ?? repoId;
+  return ref.watch(repoRepositoryProvider).fetch(fullName);
+});
+
+/// 详情页聚合态：远端成功且非空 → 升级为远端仓库；远端未返回 / 失败 / 超时 / 未找到 → 保持本地种子。
+final repoDetailProvider = Provider.family<RepoDetailState, String>((ref, repoId) {
+  final seed = ref.watch(allReposProvider).where((r) => r.id == repoId).firstOrNull;
+  final feed = ref.watch(repoDetailRemoteProvider(repoId)).value;
+  if (feed != null && feed.isRemote && feed.repos.isNotEmpty) {
+    return RepoDetailState(repo: feed.repos.first, source: 'remote');
+  }
+  return RepoDetailState(repo: seed, source: 'seed', error: feed?.error, remoteLoading: feed == null);
+});
+
+/// 搜索远端通路：空 query 直接返回本地结果且不发请求；远端成功升级，失败 / 空回退本地种子匹配。
+final searchRemoteProvider = FutureProvider.family<RepoFeedResult, String>((ref, query) async {
+  final keyword = query.trim();
+  final local = searchRepos(ref.watch(allReposProvider), keyword);
+  if (keyword.isEmpty) return RepoFeedResult.seed(local);
+  return ref.watch(repoRepositoryProvider).search(keyword);
+});

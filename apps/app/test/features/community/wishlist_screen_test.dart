@@ -30,6 +30,26 @@ void main() {
     expect(find.text('已助力'), findsWidgets);
   });
 
+  testWidgets('顶部 Tab 与愿望胶囊文案完整可见，不被裁切', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: const WishlistScreen()),
+      ),
+    );
+
+    // 顶部四个筛选 Tab 文案完整可见
+    expect(find.text('许愿池'), findsWidgets); // 标题 + 选中 Tab 各一处
+    expect(find.text('电子宠物'), findsOneWidget);
+    expect(find.text('卷王榜'), findsOneWidget);
+    expect(find.text('猎人榜'), findsOneWidget);
+
+    // 愿望状态 / 分类胶囊文案完整可见
+    expect(find.text('求立项'), findsWidgets);
+    expect(find.text('有人立项'), findsOneWidget);
+    expect(find.text('影音'), findsOneWidget);
+    expect(find.text('整活'), findsOneWidget);
+  });
+
   testWidgets('卷王榜 / 猎人榜各展示 3 条静态榜单', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

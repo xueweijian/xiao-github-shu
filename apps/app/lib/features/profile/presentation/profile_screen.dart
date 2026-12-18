@@ -17,7 +17,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  static const _entries = [('📝', '私密笔记', '/notes'), ('⭐', 'Star 宝库', '/star-garden'), ('📦', '下载中心', '/hardware'), ('🏆', '开源斗兽场', '/arena'), ('🔍', '平替搜索', '/alternatives'), ('🎁', '每日盲盒', '/blindbox'), ('🪪', '成分名片', '/archetype'), ('✔️', '宝藏博主', '/bloggers'), ('💬', '消息', '/messages'), ('🤝', '组队求贤', '/team-up'), ('🖥️', '可视化', '/visualizations')];
+  static const _entries = [('📝', '私密笔记', '/notes'), ('⭐', 'Star 宝库', '/star-garden'), ('📦', '下载中心', '/hardware'), ('🏆', '开源斗兽场', '/arena'), ('🔍', '平替搜索', '/alternatives'), ('🎁', '每日盲盒', '/blindbox'), ('🪪', '成分名片', '/archetype'), ('✔️', '宝藏博主', '/bloggers'), ('💬', '消息', '/messages'), ('🤝', '组队求贤', '/team-up'), ('🖥️', '可视化', '/visualizations'), ('⚙️', 'AI 端点设置', '/settings')];
   static const _subRows = [('project', '宝藏博主发新项目'), ('release', '我 Star 的项目发版'), ('hot', '关注项目冲上热榜')];
   final Map<String, bool> _subs = {'project': true, 'release': true, 'hot': true};
 

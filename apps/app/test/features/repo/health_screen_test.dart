@@ -12,6 +12,9 @@ void main() {
     expect(find.text('75'), findsOneWidget);
     expect(find.textContaining('存活率'), findsOneWidget);
     expect(find.textContaining('部署门槛'), findsOneWidget);
+    // 徽章胶囊完整文案可见，不被纵向裁切
+    expect(find.textContaining('生龙活虎'), findsOneWidget);
+    expect(find.textContaining('小白双击可用'), findsOneWidget);
   });
 
   testWidgets('体检页显示与同类项目对比区块', (tester) async {

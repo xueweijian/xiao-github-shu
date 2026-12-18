@@ -61,7 +61,8 @@ class _RepoSourceScreenState extends ConsumerState<RepoSourceScreen> {
   }
 
   @override Widget build(BuildContext context) {
-    final repo = ref.watch(repoProvider(widget.repoId));
+    // 与详情页共用同一远端通路（family provider 缓存），不重复发请求。
+    final repo = ref.watch(repoDetailProvider(widget.repoId)).repo;
     final comments = [...ref.watch(repoCommentsProvider(widget.repoId))];
     comments.sort((a, b) => _order == _Sort.hot ? b.likes.compareTo(a.likes) : b.createdAt.compareTo(a.createdAt));
 

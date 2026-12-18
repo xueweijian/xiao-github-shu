@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gituncle/core/api/fake_remote.dart';
+import 'package:gituncle/core/providers/catalog.dart';
 import 'package:gituncle/features/repo/presentation/repo_source_screen.dart';
 
 Scrollable _mainScroll(WidgetTester tester) => find
@@ -10,11 +12,15 @@ Scrollable _mainScroll(WidgetTester tester) => find
     .whereType<Scrollable>()
     .firstWhere((s) => s.axis == Axis.vertical);
 
+Widget _wrap(String repoId) => ProviderScope(
+      overrides: [repoRemoteSourceProvider.overrideWithValue(FakeRepoRemoteSource(error: Exception('offline')))],
+      child: MaterialApp(home: RepoSourceScreen(repoId: repoId)),
+    );
+
 void main() {
   testWidgets('源码页发送评论后评论出现在列表中', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(child: MaterialApp(home: RepoSourceScreen(repoId: 'openmtp'))),
-    );
+    await tester.pumpWidget(_wrap('openmtp'));
+    await tester.pump();
 
     const text = '测试评论：楼下接好';
     await tester.enterText(find.byType(TextField).last, text);
@@ -26,9 +32,8 @@ void main() {
   });
 
   testWidgets('评论区可按最新/最热切换排序', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(child: MaterialApp(home: RepoSourceScreen(repoId: 'openmtp'))),
-    );
+    await tester.pumpWidget(_wrap('openmtp'));
+    await tester.pump();
 
     // c1 赞 23（较早），c2 赞 11（最新）
     final hot = find.textContaining('M3 的机器上终于不用再装');

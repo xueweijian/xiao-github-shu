@@ -21,6 +21,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('未读 2 条消息'), findsOneWidget);
+
+    // 点击消息会弹 1500ms 的 toast（SnackBar），推进假时钟让它自然结束，避免「A Timer is still pending」。
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('分类 Tab 按类型过滤；未读统计卡展示各类型未读数', (tester) async {
@@ -37,6 +40,12 @@ void main() {
     expect(find.byKey(const ValueKey('stat-PR')), findsOneWidget);
     expect(find.byKey(const ValueKey('stat-发版')), findsOneWidget);
     expect(find.byKey(const ValueKey('stat-其他')), findsOneWidget);
+
+    // 筛选胶囊文案完整可见
+    expect(find.textContaining('新星'), findsWidgets);
+    expect(find.textContaining('PR'), findsWidgets);
+    expect(find.textContaining('发版'), findsWidgets);
+    expect(find.textContaining('关注'), findsWidgets);
 
     // 切到 PR 分类，只保留 PR 消息
     await tester.tap(find.text('🛠PR'));

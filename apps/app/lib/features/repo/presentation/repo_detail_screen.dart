@@ -42,7 +42,8 @@ class RepoDetailScreen extends ConsumerWidget {
   }
 
   @override Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(repoProvider(repoId));
+    final detail = ref.watch(repoDetailProvider(repoId));
+    final repo = detail.repo;
     if (repo == null) {
       return Scaffold(body: GradientBackground(child: SafeArea(child: Column(children: [ const AppTopBar(showBack: true),
         Expanded(child: EmptyState(emoji: '📦', title: '仓库不存在', description: '这个仓库可能已被删除，或者还没有被 GitUncle 收录。',
@@ -66,6 +67,7 @@ class RepoDetailScreen extends ConsumerWidget {
             Center(child: _CoverDots()), vgap(AppSpacing.lg), t(repo.titleZh, AppTextStyles.h1, max: 2), vgap(AppSpacing.xs),
             t(repo.fullName, AppTextStyles.small), vgap(AppSpacing.md), AuthorRow(author: repo.author, subtitle: '${repo.author.followers} 位关注者', avatarSize: 36,
               trailing: Pill(label: following ? '已关注' : '关注', selected: following, onTap: () => ref.read(appStateProvider.notifier).toggleFollowAuthor(repo.author.login))), vgap(AppSpacing.md),
+            _DetailSourceRow(isRemote: detail.isRemote, error: detail.error, onRetry: () => ref.invalidate(repoDetailRemoteProvider(repoId))), vgap(AppSpacing.md),
             card([row([Text('💡', style: AppTextStyles.h3), hgap(AppSpacing.xs), et('AI 帮你说人话（TL;DR）', AppTextStyles.h3)]), vgap(), t(repo.summaryZh, AppTextStyles.body, max: 6)]), vgap(AppSpacing.md),
             Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [ DeployBadge(level: repo.deployLevel), HealthBadge(level: repo.health),
               TagPill(label: '水军鉴定：${repo.genuine}% 真·自来水', tone: repo.genuine >= 95 ? TagTone.success : TagTone.brand), ]), vgap(AppSpacing.md), row([
@@ -95,6 +97,23 @@ class _CoverDots extends StatelessWidget {
   @override Widget build(BuildContext context) => Row(key: const ValueKey('cover-dots'), mainAxisSize: MainAxisSize.min, children: [
     for (var i = 0; i < 3; i++) Container(margin: const EdgeInsets.symmetric(horizontal: 3), width: i == 0 ? 18 : 6, height: 6,
       decoration: BoxDecoration(color: i == 0 ? AppColors.ink : AppColors.line, borderRadius: BorderRadius.circular(99))), ]);
+}
+
+/// 详情来源行：远端成功标「GitHub 实时」，兜底标「本地种子兜底」；兜底时附失败原因小字与重试按钮。
+class _DetailSourceRow extends StatelessWidget {
+  const _DetailSourceRow({required this.isRemote, required this.error, required this.onRetry});
+  final bool isRemote;
+  final String? error;
+  final VoidCallback onRetry;
+
+  @override Widget build(BuildContext context) => col([
+    row([
+      TagPill(label: isRemote ? 'GitHub 实时' : '本地种子兜底', tone: isRemote ? TagTone.success : TagTone.neutral),
+      const Spacer(),
+      if (error != null) Pill(label: '重试', icon: Icons.refresh_rounded, onTap: onRetry, fontSize: 12),
+    ]),
+    if (error != null) ...[vgap(4), t(error!, AppTextStyles.tiny, max: 2)],
+  ], align: CrossAxisAlignment.start);
 }
 
 class _CtaButton extends StatelessWidget {

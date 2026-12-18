@@ -68,7 +68,7 @@ class _McpConfigBody extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     return col([ GlassCard(color: AppColors.surfaceSunken, padding: const EdgeInsets.all(AppSpacing.md),
-        child: SelectableText(payload, style: const TextStyle(fontFamily: 'monospace', fontSize: 12, height: 1.5))), vgap(),
+        child: SelectableText(payload, style: monoText(size: 12, height: 1.5))), vgap(),
       PrimaryButton(label: '一键复制 JSON 配置', icon: Icons.copy_rounded, height: 44, onTap: () async {
         await Clipboard.setData(ClipboardData(text: payload));
         if (context.mounted) toast(context, '已复制到剪贴板');

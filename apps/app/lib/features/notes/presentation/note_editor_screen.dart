@@ -62,7 +62,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
             const Spacer(), t('${_content.text.characters.length} 字', AppTextStyles.tiny)]), vgap(AppSpacing.sm), _Toolbar(onBold: () => _wrap('**', '**', '粗体'), onItalic: () => _wrap('*', '*', '斜体'),
             onLink: () => _wrap('[', '](url)', '链接'), onImage: () => _wrap('![', '](url)', '图片'), onCode: () => _wrap('```\n', '\n```', 'code')), vgap(AppSpacing.md), if (_preview)
             GlassCard(child: MarkdownBody(data: _content.text.isEmpty ? '暂无内容' : _content.text, softLineBreak: true)) else TextField(controller: _content, maxLines: null, minLines: 12,
-              style: TextStyle(fontSize: 14, fontFamily: 'monospace', fontFamilyFallback: kFontFallback), decoration: const InputDecoration(hintText: '写下你的灵感、踩坑记录、代码片段…\n支持 Markdown 语法',
+              style: monoText(size: 14), decoration: const InputDecoration(hintText: '写下你的灵感、踩坑记录、代码片段…\n支持 Markdown 语法',
                 border: OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: AppColors.line)),
                 filled: true, fillColor: AppColors.surface, hintStyle: TextStyle(color: AppColors.inkTertiary))), vgap(AppSpacing.xl),
           PrimaryButton(label: '保存', icon: Icons.check_rounded, onTap: _save), ])), ]))));

@@ -33,6 +33,15 @@ Widget _wrap(FakeRepoRemoteSource fake) => ProviderScope(
 /// 既有用例：注入确定性失败假远端，回退本地种子榜单（行为与接入前一致）。
 Widget _wrapSeed() => _wrap(FakeRepoRemoteSource(error: Exception('offline')));
 
+/// 确定性等待：按 10ms 步长推进假时钟，直到 [condition] 成立（避免固定 pump 窗口在 CI 上抖动）。
+Future<void> _pumpUntil(WidgetTester tester, bool Function() condition, {int maxSteps = 120, String reason = ''}) async {
+  for (var i = 0; i < maxSteps; i++) {
+    if (condition()) return;
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+  fail('pumpUntil 超时（$maxSteps × 10ms）：$reason');
+}
+
 void main() {
   testWidgets('HotScreen 默认渲染热榜条目', (tester) async {
     await tester.pumpWidget(_wrapSeed());
@@ -69,7 +78,7 @@ void main() {
     final fake = FakeRepoRemoteSource(repos: [low, high]);
 
     await tester.pumpWidget(_wrap(fake));
-    await tester.pump(const Duration(milliseconds: 20));
+    await _pumpUntil(tester, () => find.text('zzz-high').evaluate().isNotEmpty, reason: '远端热榜到达');
 
     expect(find.text('zzz-high'), findsOneWidget);
     expect(find.text('aaa-low'), findsOneWidget);
@@ -82,7 +91,7 @@ void main() {
     final fake = FakeRepoRemoteSource(error: Exception('offline'));
 
     await tester.pumpWidget(_wrap(fake));
-    await tester.pump(const Duration(milliseconds: 20));
+    await _pumpUntil(tester, () => find.byType(RepoRankTile).evaluate().isNotEmpty, reason: '回退种子榜单渲染');
 
     expect(find.byType(RepoRankTile), findsWidgets);
   });

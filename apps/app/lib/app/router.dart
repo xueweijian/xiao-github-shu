@@ -27,6 +27,7 @@ import '../features/repo/presentation/repo_detail_screen.dart';
 import '../features/repo/presentation/repo_source_screen.dart';
 import '../features/repo/presentation/visualizations_screen.dart';
 import '../features/search/presentation/search_screen.dart';
+import '../features/settings/presentation/ai_endpoints_settings_screen.dart';
 import '../features/star_garden/presentation/star_garden_screen.dart';
 import '../features/welcome/presentation/oauth_consent_screen.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
@@ -56,7 +57,8 @@ GoRouter createRouter({String initialLocation = '/discover'}) {
       GoRoute(path: '/bloggers', builder: (_, _) => const BloggersScreen()), GoRoute(path: '/star-garden', builder: (_, _) => const StarGardenScreen()), GoRoute( path: '/notes',
         builder: (_, _) => const NotesListScreen(), routes: [ GoRoute( path: 'editor', builder: (_, state) => NoteEditorScreen( noteId: state.uri.queryParameters['id'],
               repoId: state.uri.queryParameters['repo'], ), ), ], ), GoRoute(path: '/hardware', builder: (_, _) => const HardwareScreen()),
-      GoRoute(path: '/arena', builder: (_, _) => const ArenaScreen()), GoRoute(path: '/alternatives', builder: (_, state) => AlternativesScreen(initialQuery: state.uri.queryParameters['q'] ?? '')), ],
+      GoRoute(path: '/arena', builder: (_, _) => const ArenaScreen()), GoRoute(path: '/alternatives', builder: (_, state) => AlternativesScreen(initialQuery: state.uri.queryParameters['q'] ?? '')),
+      GoRoute(path: '/settings', builder: (_, _) => const AiEndpointsSettingsScreen()), ],
   );
 }
 

@@ -53,9 +53,17 @@ class Pill extends StatelessWidget {
   final bool border;
   @override Widget build(BuildContext context) {
     final fg = foreground ?? (selected ? Colors.white : AppColors.ink);
-    final chip = Container(padding: padding, decoration: BoxDecoration(color: colors != null ? null : (selected ? AppColors.ink : AppColors.surface), gradient: colors == null ? null : LinearGradient(colors: colors!), borderRadius: BorderRadius.circular(AppRadius.pill), border: border && !selected && colors == null ? Border.all(color: AppColors.line) : null, boxShadow: selected || colors != null ? AppShadows.soft : null), child: Row(mainAxisSize: MainAxisSize.min, children: [
-      if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 13)), const SizedBox(width: 4)], if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 4)],
-      Text(label, style: appText(size: fontSize, weight: selected ? FontWeight.w700 : FontWeight.w500, color: fg)), ]));
+    final chip = Container(
+      constraints: const BoxConstraints(minHeight: 28),
+      padding: padding,
+      decoration: BoxDecoration(color: colors != null ? null : (selected ? AppColors.ink : AppColors.surface), gradient: colors == null ? null : LinearGradient(colors: colors!), borderRadius: BorderRadius.circular(AppRadius.pill), border: border && !selected && colors == null ? Border.all(color: AppColors.line) : null, boxShadow: selected || colors != null ? AppShadows.soft : null),
+      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+        if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 13, height: 1)), const SizedBox(width: 4)],
+        if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 4)],
+        // 固定行高占位，避免窄高胶囊里 CJK 字形按主字体度量塌缩被纵向裁切。
+        SizedBox(height: 20, child: Text(label, style: appText(size: fontSize, weight: selected ? FontWeight.w700 : FontWeight.w500, color: fg))),
+      ]),
+    );
     return onTap == null ? chip : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: chip);
   }
 }
@@ -81,7 +89,14 @@ class TagPill extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     final (bg, fg) = _tones[tone]!;
-    final tag = Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)), child: Text(label, style: appText(size: fontSize, weight: FontWeight.w600, color: fg)));
+    final tag = Container(
+      constraints: const BoxConstraints(minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+        SizedBox(height: 16, child: Text(label, style: appText(size: fontSize, weight: FontWeight.w600, color: fg))),
+      ]),
+    );
     return onTap == null ? tag : GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: tag);
   }
 }

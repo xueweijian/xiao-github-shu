@@ -31,6 +31,18 @@ void main() {
     expect(find.textContaining('把手机相册自动备份到家里 NAS'), findsWidgets);
   });
 
+  testWidgets('分类胶囊文案完整可见，不被裁切', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: const CollectionsScreen())),
+    );
+    await tester.pump();
+
+    expect(find.text('全部'), findsOneWidget);
+    expect(find.text('私有云'), findsOneWidget);
+    expect(find.text('影音库'), findsOneWidget);
+    expect(find.text('学习'), findsOneWidget);
+  });
+
   testWidgets('CollectionsScreen 二级分类 chips 切换过滤合集', (tester) async {
     await tester.pumpWidget(
       ProviderScope(child: MaterialApp(home: const CollectionsScreen())),

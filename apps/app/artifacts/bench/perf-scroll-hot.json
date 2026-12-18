@@ -1,24 +1,24 @@
 {
   "metric": "scroll-hot",
-  "timestamp": "2026-12-18T10:22:34.516526",
+  "timestamp": "2026-12-18T17:57:58.778973",
   "location": "/hot",
   "frames": 8,
   "frameTimesUs": [
-    114046,
-    77766,
-    23093,
-    8594,
-    11231,
-    9339,
-    15659,
-    12225
+    23176,
+    15334,
+    26062,
+    38606,
+    16686,
+    14015,
+    12845,
+    6104
   ],
-  "medianFrameUs": 13942.0,
-  "meanFrameUs": 33994.125,
-  "maxFrameUs": 114046,
+  "medianFrameUs": 16010.0,
+  "meanFrameUs": 19103.5,
+  "maxFrameUs": 38606,
   "rebuiltElements": 0,
   "addedElements": 0,
-  "stableElements": 2545,
-  "elements": 2505,
+  "stableElements": 2779,
+  "elements": 2739,
   "layers": 82
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/tokens.dart';
+import '../../../core/api/repo_repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/catalog.dart';
 import '../../../core/utils/format.dart';
@@ -35,13 +36,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     setState(() => _query = tag.trim());
   }
   @override Widget build(BuildContext context) {
-    final results = _query.isEmpty ? const <Repo>[] : ref.watch(searchProvider(_query));
+    // 本地结果先行；远端到达且成功后升级，失败 / 空回退本地。
+    final localResults = _query.isEmpty ? const <Repo>[] : ref.watch(searchProvider(_query));
+    final remoteFeed = ref.watch(searchRemoteProvider(_query)).value;
+    final results = (remoteFeed != null && remoteFeed.isRemote) ? remoteFeed.repos : localResults;
     return Scaffold( body: GradientBackground( child: SafeArea( child: Column(children: [ const AppTopBar(title: '全局智能搜索'), Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.md), child: _field(), ), Expanded( child: _query.isEmpty ? _emptyView(context)
+              padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.md), child: _field(), ), Expanded( child: Column(children: [
+                  if (_query.isNotEmpty) _SearchSourceRow(feed: remoteFeed, onRetry: () => ref.invalidate(searchRemoteProvider(_query))),
+                  Expanded(child: _query.isEmpty ? _emptyView(context)
                   : results.isEmpty ? EmptyState( emoji: '🔍', title: '没搜到匹配的项目', description: '换个关键词，或去许愿池提个需求',
                           action: PrimaryButton(label: '去许愿池许愿', emoji: '🪙', expand: false, onTap: () => context.push('/wishlist')), ) : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.lg), itemCount: results.length, separatorBuilder: (_, _) => vgap(AppSpacing.sm),
-                          itemBuilder: (_, i) => _SearchRepoRow(repo: results[i], onTap: () => context.push('/repo/${results[i].id}')), ), ), ]), ), ), );
+                          itemBuilder: (_, i) => _SearchRepoRow(repo: results[i], onTap: () => context.push('/repo/${results[i].id}')), ), ), ]), ), ]), ), ), );
   }
   Widget _field() => Container( height: 48, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.92), borderRadius: AppRadius.input, border: Border.all(color: AppColors.line)), child: row([
@@ -60,6 +66,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             hgap(AppSpacing.sm),
             Expanded(child: GlassCard(onTap: () => context.push('/alternatives'), padding: const EdgeInsets.all(AppSpacing.md), child: col([Text('🔄', style: const TextStyle(fontSize: 22)), vgap(6), t('开源平替', AppTextStyles.title), vgap(4), t('收费软件的免费替代', AppTextStyles.small)], align: CrossAxisAlignment.start))),
           ]), ], align: CrossAxisAlignment.start), );
+}
+
+/// 搜索来源行：远端成功标「GitHub 实时」，兜底标「本地种子兜底」；兜底时附失败原因小字与重试按钮。
+class _SearchSourceRow extends StatelessWidget {
+  const _SearchSourceRow({required this.feed, required this.onRetry});
+  final RepoFeedResult? feed;
+  final VoidCallback onRetry;
+
+  @override Widget build(BuildContext context) {
+    if (feed == null) return const SizedBox.shrink();
+    final isRemote = feed!.isRemote;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.sm),
+      child: col([
+        row([
+          TagPill(label: isRemote ? 'GitHub 实时' : '本地种子兜底', tone: isRemote ? TagTone.success : TagTone.neutral),
+          const Spacer(),
+          if (!isRemote && feed!.error != null) Pill(label: '重试', icon: Icons.refresh_rounded, onTap: onRetry, fontSize: 12),
+        ]),
+        if (!isRemote && feed!.error != null) ...[vgap(4), t(feed!.error!, AppTextStyles.tiny, max: 2)],
+      ], align: CrossAxisAlignment.start),
+    );
+  }
 }
 
 class _SearchRepoRow extends StatelessWidget {

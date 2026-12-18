@@ -1,6 +1,7 @@
 // 仓库仓储：远端优先，失败 / 超时 / 空结果 / 未找到 → 本地种子兜底；永不向调用方抛异常。
 import '../data/seed_data.dart';
 import '../models/models.dart';
+import '../utils/ranking.dart';
 import 'bff_mapper.dart';
 import 'fake_remote.dart';
 import 'github_api.dart';
@@ -13,7 +14,7 @@ class RepoFeedResult {
   final String? error;
   bool get isRemote => source == 'remote';
   factory RepoFeedResult.remote(List<Repo> repos) => RepoFeedResult(repos: repos, source: 'remote');
-  factory RepoFeedResult.seed(List<Repo> fallback, String error) => RepoFeedResult(repos: fallback, source: 'seed', error: error);
+  factory RepoFeedResult.seed(List<Repo> fallback, [String? error]) => RepoFeedResult(repos: fallback, source: 'seed', error: error);
 }
 
 /// GitHub API 实现的远端数据源。
@@ -35,6 +36,11 @@ class GithubRepoRemoteSource implements RepoRemoteSource {
     final p = fullName.split('/');
     if (p.length != 2 || p[0].isEmpty || p[1].isEmpty) return null;
     return repoFromDto(await _api.getRepo(p[0], p[1]));
+  }
+
+  @override Future<List<Repo>> searchRepos(String query, {int perPage = 20}) async {
+    final res = await _api.searchRepos(q: query, sort: 'stars', order: 'desc', perPage: perPage, page: 1);
+    return res.items.map(repoFromDto).toList(growable: false);
   }
 }
 
@@ -62,8 +68,19 @@ class RepoRepository {
     }
   }
 
+  Future<RepoFeedResult> search(String query) async {
+    try {
+      final repos = await _remote.searchRepos(query);
+      return repos.isEmpty ? RepoFeedResult.seed(_localSearch(query), '远端返回空列表，已使用本地种子兜底') : RepoFeedResult.remote(repos);
+    } catch (e) {
+      return RepoFeedResult.seed(_localSearch(query), '远端不可用：$e，已使用本地种子兜底');
+    }
+  }
+
   List<Repo> _seedMatch(String fullName) {
     final m = _fallback.where((r) => r.fullName == fullName).toList();
     return m.isEmpty ? _fallback : m;
   }
+
+  List<Repo> _localSearch(String query) => searchRepos(_fallback, query);
 }

@@ -28,20 +28,46 @@ GitHub **从未**提供官方 Trending API；`github.com/trending` 只是 HTML �
 - 我们的 1/3/7 天涨星榜**必须自建**：自己存每日 Star 快照算增量。这是护城河，也是唯一合规路径。
 - 补充数据源可用 GH Archive（公开事件数据集）做交叉验证。
 
-## 3. ⚠️ 2026-06 起 stargazers / watchers 访问收紧
+## 3. ⚠️ stargazers / watchers 列表接口访问收紧（2026-06-30 公告）
 
-GitHub 于 2026-06-30 宣布：星标者列表（`/repos/{owner}/{repo}/stargazers`）、关注者列表（`/subscribers`）将**仅限仓库管理员与协作者访问**；用户被 watch 的仓库列表接口进入弃用期（返回空）。原因是这些公开列表被滥用于收集用户数据做垃圾信息。
+GitHub 2026-06-30 公告（来源见文末）将以下**用户明细列表**接口限制为仅限仓库管理员与协作者访问：
 
-参考：<https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/>
+- List stargazers：`/repos/{owner}/{repo}/stargazers`
+- List watchers：`/repos/{owner}/{repo}/subscribers`
+- `/users/{username}/subscriptions`（用户被 watch 的仓库列表）进入弃用期，弃用期间返回空响应；后续阶段会完全移除。
+
+相关 UI 视图同步受限：仓库 `/stargazers`、`/stargazers/you_know`、`/watchers`。公告期间部分请求可能已返回空响应或 `403 Forbidden`。收紧原因是公开列表被滥用于收集用户数据做垃圾信息。
+
+### 3.1 仍然公开的聚合 / 趋势数据（不要误伤）
+
+下列接口不返回用户明细，按官方 REST 文档（apiVersion 2026-03-10）仍可匿名访问公开仓库：
+
+| 接口 | 用途 | 说明 |
+|---|---|---|
+| `GET /repos/{owner}/{repo}/stargazers/count` | 当前 Star 总数 | 返回 `{"count": n}`；取消 Star 的用户不计入 |
+| `GET /repos/{owner}/{repo}/stargazers/history` | 按周 / 按日的 Star 历史序列 | 每周一条 `{week, total, days[7]}`，无 Star 的周补零；**画涨星曲线应优先用它**，不再翻 stargazers 列表抽样 |
+| 仓库对象 `stargazers_count` 字段 | 列表 / 详情里的 Star 数 | 随仓库响应下发，未受限 |
+
+> 备注：公告条目在 changelog 页面带有 "Retired" 标记，而 REST 文档仍标注公开资源可匿名访问，落地节奏以官方文档与线上实测为准；接入前应实际请求一次确认返回状态码。
+
+### 3.2 分页与媒体类型口径（核实结果）
+
+- 官方分页文档只规定 `per_page` 上限 **100**；**并未**在官方文档中规定「最多 400 页 / 40k Star」的硬上限。该说法出自早期学术论文与第三方工具（如 star-history）的实测经验，不应写成官方限制。
+- List stargazers 需指定媒体类型 `application/vnd.github.star+json` 才会返回星标时间戳；默认响应不含时间。
 
 **直接受影响的创意：**
 
 | 创意 | 原方案 | 现状 |
 |---|---|---|
-| Star 含金量鉴定（水军照妖镜） | 抽样星标用户账号注册时长与活跃度 | ❌ 原料不可得 → 降级为「涨星曲线异常检测」（只用自有每日 Star 总数） |
+| Star 含金量鉴定（水军照妖镜） | 抽样星标用户账号注册时长与活跃度 | ❌ 原料不可得 → 降级为「涨星曲线异常检测」（只用自有每日 Star 总数 / history 序列） |
 | 魔改分支寻宝 | 依赖 fork / star 用户数据交叉 | ⚠️ 改为只用 fork 列表与提交时间 |
 
 **启示**：产品设计必须建立在「仓库级公开聚合数据 + 用户主动授权数据 + 自有 UGC」之上，不要依赖用户明细。
+
+**来源：**
+- GitHub Changelog, 2026-06-30, *Upcoming access restrictions to public API endpoints and UI views*：<https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/>
+- GitHub REST Docs, *REST API endpoints for starring*（apiVersion 2026-03-10）：<https://docs.github.com/en/rest/activity/starring>
+- GitHub REST Docs, *Using pagination in the REST API*：<https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api>
 
 ## 4. 服务条款与隐私
 

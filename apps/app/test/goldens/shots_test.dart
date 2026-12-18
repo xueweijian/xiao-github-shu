@@ -41,20 +41,27 @@ Future<void> _tryLoadFont(String family, List<String> paths) async {
 
 /// 加载 bundle 内字体资产：优先直接读磁盘（测试 CWD 为包根），失败再走 rootBundle。
 /// flutter_tester 不会自动注册 pubspec `fonts:` 声明的字体，需手动 FontLoader.load。
-Future<void> _tryLoadAssetFont(String family, String assetPath) async {
-  ByteData? data;
-  final f = File(assetPath);
-  if (f.existsSync()) {
-    data = ByteData.view(Uint8List.fromList(f.readAsBytesSync()).buffer);
-  } else {
-    try {
-      data = await rootBundle.load(assetPath);
-    } catch (_) {
-      data = null;
+Future<void> _tryLoadAssetFonts(String family, List<String> assetPaths) async {
+  final loader = FontLoader(family);
+  var any = false;
+  for (final assetPath in assetPaths) {
+    ByteData? data;
+    final f = File(assetPath);
+    if (f.existsSync()) {
+      data = ByteData.view(Uint8List.fromList(f.readAsBytesSync()).buffer);
+    } else {
+      try {
+        data = await rootBundle.load(assetPath);
+      } catch (_) {
+        data = null;
+      }
+    }
+    if (data != null) {
+      loader.addFont(Future.value(data));
+      any = true;
     }
   }
-  if (data == null) return;
-  final loader = FontLoader(family)..addFont(Future.value(data));
+  if (!any) return;
   try {
     await loader.load();
   } catch (_) {
@@ -62,23 +69,100 @@ Future<void> _tryLoadAssetFont(String family, String assetPath) async {
   }
 }
 
+/// 解析 Flutter SDK 根目录：优先 FLUTTER_ROOT 环境变量，其次从 Dart 可执行文件路径推导，
+/// 再次查 hostedtoolcache 常见路径，最后 `which flutter`。
+String? _resolveFlutterRoot() {
+  final env = Platform.environment['FLUTTER_ROOT'];
+  if (env != null && Directory(env).existsSync()) return env;
+  final exe = Platform.resolvedExecutable;
+  final cacheIdx = exe.indexOf('/bin/cache/');
+  if (cacheIdx > 0) return exe.substring(0, cacheIdx);
+  final hosted = Directory('/opt/hostedtoolcache/flutter');
+  if (hosted.existsSync()) {
+    for (final entry in hosted.listSync()) {
+      if (entry is Directory && File('${entry.path}/bin/flutter').existsSync()) return entry.path;
+    }
+  }
+  try {
+    final r = Process.runSync('which', ['flutter']);
+    if (r.exitCode == 0) {
+      final resolved = File(r.stdout.trim());
+      if (resolved.existsSync()) {
+        final real = resolved.resolveSymbolicLinksSync();
+        final idx = real.indexOf('/bin/flutter');
+        if (idx > 0) return real.substring(0, idx);
+      }
+    }
+  } catch (_) {
+    // 忽略 which 失败，走兜底路径。
+  }
+  return null;
+}
+
+/// 仓库内打包的 MaterialIcons 兜底（Apache 2.0，见同目录 MaterialIcons_LICENSE.txt）。
+/// 这样 CI runner 上即使找不到 Flutter SDK 缓存目录，图标字形也与本机一致。
+const String _kMaterialIconsAsset = 'assets/fonts/MaterialIcons-Regular.otf';
+
+/// 仓库内打包的 Noto Sans CJK SC 子集兜底（OFL，仅覆盖 lib/ 与 assets/data 里出现过的字符）。
+/// CI runner 装了 fonts-noto-cjk 时优先用系统完整字库；缺系统字库时用它保证中文度量一致。
+const String _kCjkSubsetAsset = 'assets/fonts/NotoSansSC-ShotsSubset.otf';
+
+/// MaterialIcons 字体候选路径：SDK 缓存（由 FLUTTER_ROOT 推导）→ 仓库内打包资产兜底。
+List<String> _materialIconPaths() {
+  final flutterRoot = _resolveFlutterRoot();
+  final candidates = <String>[
+    if (flutterRoot != null) '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    '/opt/hostedtoolcache/flutter/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    _kMaterialIconsAsset,
+  ];
+  return candidates;
+}
+
+const List<String> _kCjkSystemPaths = [
+  '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+  '/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc',
+];
+
+/// 与 [kFontFallback] 对齐的 CJK 族名，加载同一 ttc 时一并注册，避免回退查找落空。
+const List<String> _kCjkFamilyNames = [
+  'Roboto',
+  'NotoSansCJK',
+  'Noto Sans CJK SC',
+  'Noto Sans SC',
+  'PingFang SC',
+  'Microsoft YaHei',
+];
+
 Future<void> _loadSystemFonts() async {
-  await _tryLoadFont('Roboto', [
-    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-    '/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc',
-  ]);
-  await _tryLoadFont('NotoSansCJK', [
-    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-  ]);
-  await _tryLoadFont('MaterialIcons', [
-    '/home/user/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-  ]);
-  await _tryLoadFont('packages/cupertino_icons/assets/CupertinoIcons', [
-    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-  ]);
+  // SHOTS_FORCE_ASSET_FONTS=1：强制走仓库内打包字体（模拟 CI runner 无系统字体的场景，用于自测兜底路径）。
+  final forceAsset = Platform.environment['SHOTS_FORCE_ASSET_FONTS'] == '1';
+  final cjkExists = !forceAsset && _kCjkSystemPaths.any((p) => File(p).existsSync());
+  // 系统 CJK 优先（CI 装了 fonts-noto-cjk 即命中）；缺失时回退到仓库内打包的 Noto Sans SC 子集，
+  // 保证中文度量与真机/本机一致，不再依赖本机绝对路径。
+  final cjkPaths = cjkExists ? _kCjkSystemPaths : <String>[_kCjkSubsetAsset];
+  if (!cjkExists) {
+    // ignore: avoid_print
+    print('[shots_test] 未找到系统 CJK 字体，回退仓库内子集 $_kCjkSubsetAsset');
+  }
+  for (final family in _kCjkFamilyNames) {
+    await _tryLoadFont(family, cjkPaths);
+  }
+  final iconPaths = _materialIconPaths();
+  if (!iconPaths.any((p) => File(p).existsSync())) {
+    // 正常情况下不会走到：_materialIconPaths 末尾已带仓库内打包的 MaterialIcons 资产兜底。
+    // ignore: avoid_print
+    print('[shots_test] 警告：未找到 MaterialIcons 字体（${iconPaths.join(', ')}），矢量图标将回退为占位。');
+  }
+  await _tryLoadFont('MaterialIcons', iconPaths);
+  await _tryLoadFont('packages/cupertino_icons/assets/CupertinoIcons', cjkPaths);
   // NotoEmoji 单色轮廓字体：flutter_tester 不支持 NotoColorEmoji（CBDT 位图），
   // 用 bundle 内的单色轮廓 NotoEmoji 兜底，避免截图里 emoji 渲染成 tofu 方框。
-  await _tryLoadAssetFont('NotoEmoji', 'assets/fonts/NotoEmoji-Regular.ttf');
+  await _tryLoadAssetFonts('NotoEmoji', ['assets/fonts/NotoEmoji-Regular.ttf']);
+  // 等宽字体：代码 / JSON / 编辑器正文；CJK 与 emoji 走 fontFamilyFallback 回退。
+  await _tryLoadAssetFonts('JetBrainsMono', [
+    'assets/fonts/JetBrainsMono-Regular.ttf',
+    'assets/fonts/JetBrainsMono-Bold.ttf',
+  ]);
 }
 
 /// 单条截图配置：名称、初始路由、预置的赞/星标/授权态。
@@ -146,9 +230,17 @@ final List<_Shot> _shots = [
 ];
 
 void main() {
+  // 字体只加载一次：此前在每个 shot 的 testWidgets 里重复加载整份 Noto CJK（约 19MB × 5 个族名），
+  // 28 屏连跑时进程内存持续膨胀并在第 16 屏左右被 OOM 杀掉（后续屏全部 did not complete）。
+  setUpAll(() async {
+    await _loadSystemFonts();
+  });
+
+  // 可选环境变量 SHOT_FILTER：只跑名称前缀匹配的截图（低内存/分批复跑用，不影响默认全量）。
+  final filter = Platform.environment['SHOT_FILTER'];
   for (final shot in _shots) {
+    if (filter != null && !shot.name.startsWith(filter)) continue;
     testWidgets('shot ${shot.name}', (tester) async {
-      await _loadSystemFonts();
       tester.view.physicalSize = const Size(780, 1688);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);

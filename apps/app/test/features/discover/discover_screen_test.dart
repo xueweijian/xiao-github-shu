@@ -34,6 +34,24 @@ Widget _wrap(FakeRepoRemoteSource fake) => ProviderScope(
 /// 既有用例：注入确定性失败假远端，走本地种子兜底（行为与接入前一致）。
 Widget _wrapSeed() => _wrap(FakeRepoRemoteSource(error: Exception('offline')));
 
+/// 确定性等待：按固定步长推进假时钟，直到 [condition] 成立。
+///
+/// 原先的「延迟 60/300ms + 固定 pump(120/400ms)」在 CI 低配 runner（2 vCPU + coverage
+/// 插桩）下窗口过紧，且可能在定时器尚未触发时就结束用例（pending timer 报错）。
+/// 改成「条件成立即停」，既不依赖固定窗口，也不会留下未触发的假定时器。
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  int maxSteps = 120,
+  String reason = '',
+}) async {
+  for (var i = 0; i < maxSteps; i++) {
+    if (condition()) return;
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+  fail('pumpUntil 超时（$maxSteps × 10ms）：$reason');
+}
+
 void main() {
   testWidgets('DiscoverScreen 渲染出 RepoCard 与分类胶囊', (tester) async {
     await tester.pumpWidget(_wrapSeed());
@@ -73,8 +91,9 @@ void main() {
     expect(find.text('zzz-remote-demo'), findsNothing);
     expect(find.byType(RepoCard), findsWidgets);
 
-    // 远端结果到达：升级为远端列表。
-    await tester.pump(const Duration(milliseconds: 120));
+    // 远端结果到达：升级为远端列表（条件成立即停，不依赖固定 pump 窗口）。
+    await _pumpUntil(tester, () => find.text('zzz-remote-demo').evaluate().isNotEmpty,
+        reason: '远端列表到达');
     expect(find.text('zzz-remote-demo'), findsOneWidget);
     expect(find.text('GitHub 实时'), findsOneWidget);
     expect(find.text('本地种子兜底'), findsNothing);
@@ -84,7 +103,8 @@ void main() {
     final fake = FakeRepoRemoteSource(error: Exception('boom-network'));
 
     await tester.pumpWidget(_wrap(fake));
-    await tester.pump(const Duration(milliseconds: 20));
+    await _pumpUntil(tester, () => find.textContaining('boom-network').evaluate().isNotEmpty,
+        reason: '远端失败提示出现');
 
     expect(find.text('本地种子兜底'), findsOneWidget);
     expect(find.text('GitHub 实时'), findsNothing);
@@ -93,7 +113,8 @@ void main() {
     expect(fake.trendingCalls, 1);
 
     await tester.tap(find.text('重试'));
-    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump();
+    await _pumpUntil(tester, () => fake.trendingCalls >= 2, reason: '重试触发第二次请求');
 
     expect(fake.trendingCalls, 2);
   });
@@ -108,7 +129,8 @@ void main() {
     expect(find.text('zzz-late-demo'), findsNothing);
     expect(find.byType(RepoCard), findsWidgets);
 
-    await tester.pump(const Duration(milliseconds: 400));
+    await _pumpUntil(tester, () => find.text('zzz-late-demo').evaluate().isNotEmpty,
+        reason: '远端列表到达（300ms 延迟）');
     expect(find.text('zzz-late-demo'), findsOneWidget);
     expect(find.text('GitHub 实时'), findsOneWidget);
   });

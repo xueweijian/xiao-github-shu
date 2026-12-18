@@ -1,0 +1,48 @@
+
+┌─ New feature ────────────────────────────────────────────────────────────────────────────┐
+│   WebAssembly compilation is new. Understand the details before deploying to production. │
+│   See https://flutter.dev/to/wasm for more information.                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
+Compiling lib/main.dart for the Web...                          
+
+lib/core/ai/providers.dart:110:31: Error: Too few positional arguments: 1 required, 0 given.
+    return OpenAiImageProvider(config: settings.image, http: ref.watch(imageHttpClientProvider));
+                              ^
+lib/core/ai/openai_image_provider.dart:10:3: Context: Found this candidate, but the arguments don't match.
+  OpenAiImageProvider(this._config, {AiHttpClient? http}) : _http = http ?? DioAiHttpClient();
+  ^^^^^^^^^^^^^^^^^^^
+lib/core/ai/openai_image_provider.dart:52:50: Error: The getter 'AiResultSource' isn't defined for the type 'OpenAiImageProvider'.
+ - 'OpenAiImageProvider' is from 'package:gituncle/core/ai/openai_image_provider.dart' ('lib/core/ai/openai_image_provider.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'AiResultSource'.
+    return CoverImageResult(url: urlStr, source: AiResultSource.remote);
+                                                 ^^^^^^^^^^^^^^
+lib/core/ai/pollinations_provider.dart:57:47: Error: The getter 'AiResultSource' isn't defined for the type 'PollinationsImageProvider'.
+ - 'PollinationsImageProvider' is from 'package:gituncle/core/ai/pollinations_provider.dart' ('lib/core/ai/pollinations_provider.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'AiResultSource'.
+    return CoverImageResult(url: url, source: AiResultSource.remote);
+                                              ^^^^^^^^^^^^^^
+
+lib/core/ai/providers.dart:110:31:
+Error: Too few positional arguments: 1 required, 0 given.
+    return OpenAiImageProvider(config: settings.image, http: ref.watch(imageHttpClientProvider));
+                              ^
+lib/core/ai/openai_image_provider.dart:10:3:
+Info: Found this candidate, but the arguments don't match.
+  OpenAiImageProvider(this._config, {AiHttpClient? http}) : _http = http ?? DioAiHttpClient();
+  ^^^^^^^^^^^^^^^^^^^
+lib/core/ai/openai_image_provider.dart:52:50:
+Error: The getter 'AiResultSource' isn't defined for the type 'OpenAiImageProvider'.
+ - 'OpenAiImageProvider' is from 'package:gituncle/core/ai/openai_image_provider.dart' ('lib/core/ai/openai_image_provider.dart').
+    return CoverImageResult(url: urlStr, source: AiResultSource.remote);
+                                                 ^^^^^^^^^^^^^^
+lib/core/ai/pollinations_provider.dart:57:47:
+Error: The getter 'AiResultSource' isn't defined for the type 'PollinationsImageProvider'.
+ - 'PollinationsImageProvider' is from 'package:gituncle/core/ai/pollinations_provider.dart' ('lib/core/ai/pollinations_provider.dart').
+    return CoverImageResult(url: url, source: AiResultSource.remote);
+                                              ^^^^^^^^^^^^^^
+Error: Compilation failed.
+Target dart2wasm failed: Error: Failed to compile application for the Web.
+Target dart2js failed: Error: Failed to compile application for the Web.
+Compiling lib/main.dart for the Web...                             22.8s
+Error: Failed to compile application for the Web.
+EXIT=1 WALL=25s

@@ -83,7 +83,7 @@ Widget listOf(int count, Widget Function(BuildContext, int) item, {double bottom
 
 /// 横向胶囊选择器（单选）
 class ChipRow<T> extends StatelessWidget {
-  const ChipRow({super.key, required this.values, required this.selected, required this.label, required this.onChanged, this.emoji, this.pad = const EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, 8)});
+  const ChipRow({super.key, required this.values, required this.selected, required this.label, required this.onChanged, this.emoji, this.pad = const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, 0)});
 
   final List<T> values;
   final T selected;

@@ -48,8 +48,15 @@ class AppShadows {
 /// 字体：中文优先 PingFang SC / Noto Sans CJK，最后回落到 NotoEmoji 轮廓字形（彩色 emoji 在测试环境不支持，用单色轮廓兜底）
 const List<String> kFontFallback = ['PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', 'Microsoft YaHei', 'NotoEmoji'];
 
+/// 等宽字体族（代码 / JSON / 编辑器正文）：ASCII 走 JetBrainsMono，CJK 与 emoji 回落到 [kFontFallback]。
+const String kMonoFont = 'JetBrainsMono';
+
 TextStyle appText({double size = 14, FontWeight weight = FontWeight.w400, Color color = AppColors.ink, double? height, double? letterSpacing, TextDecoration? decoration}) =>
     TextStyle(fontSize: size, fontWeight: weight, color: color, height: height ?? 1.35, letterSpacing: letterSpacing, decoration: decoration, fontFamilyFallback: kFontFallback);
+
+/// 等宽文本样式：代码块 / JSON / 编辑器正文专用，CJK 与 emoji 自动回退到 [kFontFallback]。
+TextStyle monoText({double size = 14, FontWeight weight = FontWeight.w400, Color color = AppColors.ink, double? height, double? letterSpacing, TextDecoration? decoration}) =>
+    TextStyle(fontFamily: kMonoFont, fontSize: size, fontWeight: weight, color: color, height: height ?? 1.35, letterSpacing: letterSpacing, decoration: decoration, fontFamilyFallback: kFontFallback);
 
 class AppTextStyles {
   AppTextStyles._();
