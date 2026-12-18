@@ -51,7 +51,11 @@ void main() {
     final source = routerFile.readAsStringSync();
     final importRegex = RegExp(r"import '\.\./features/([^']+)';");
     final imports = importRegex.allMatches(source).map((m) => m.group(1)!).toList();
-    expect(imports.length, 28, reason: 'import 数量不是 28');
+    // Round-4 新增 /settings（AI 端点设置页）后页面 import 从 28 变为 29：
+    // 28 个既有页面 + settings/presentation/ai_endpoints_settings_screen.dart。
+    expect(imports.length, 29, reason: 'import 数量不是 29（28 屏 + settings）');
+    expect(imports, contains('settings/presentation/ai_endpoints_settings_screen.dart'),
+        reason: 'settings 页应注册在路由表中');
     for (final rel in imports) {
       final file = File('lib/features/$rel');
       expect(file.existsSync(), isTrue, reason: '页面文件缺失：lib/features/$rel');

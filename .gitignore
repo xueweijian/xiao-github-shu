@@ -4,3 +4,6 @@ apps/app/build/
 apps/app/.dart_tool/
 apps/app/android/.gradle/
 apps/app/android/local.properties
+
+# 本地构建产物（APK 等）不进仓库，由交付渠道单独提供
+dist/

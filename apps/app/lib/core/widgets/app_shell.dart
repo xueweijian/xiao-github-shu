@@ -60,8 +60,9 @@ class Pill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
         if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 13, height: 1)), const SizedBox(width: 4)],
         if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 4)],
-        // 固定行高占位，避免窄高胶囊里 CJK 字形按主字体度量塌缩被纵向裁切。
-        SizedBox(height: 20, child: Text(label, style: appText(size: fontSize, weight: selected ? FontWeight.w700 : FontWeight.w500, color: fg))),
+        // 固定行高占位，避免窄高胶囊里 CJK 字形按主字体度量塌缩被纵向裁切；
+        // 用 Flexible 让文字在窄约束下可收缩（否则 Row 内不可收缩文本会溢出）。
+        Flexible(child: SizedBox(height: 20, child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: appText(size: fontSize, weight: selected ? FontWeight.w700 : FontWeight.w500, color: fg)))),
       ]),
     );
     return onTap == null ? chip : GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: chip);
@@ -89,13 +90,15 @@ class TagPill extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     final (bg, fg) = _tones[tone]!;
+    // 直接以 Text 作为 Container 子节点（可被父约束压缩/换行）；
+    // 早前用 Row 包一层 SizedBox(height:16) 会让文字不可收缩，窄卡片（宽度 88）下溢出 10px（属性测试抓到）。
+    // minHeight 24 + 居中已足以避免胶囊里 CJK 字形被纵向裁切。
     final tag = Container(
       constraints: const BoxConstraints(minHeight: 24),
+      alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
-        SizedBox(height: 16, child: Text(label, style: appText(size: fontSize, weight: FontWeight.w600, color: fg))),
-      ]),
+      child: Text(label, style: appText(size: fontSize, weight: FontWeight.w600, color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
     );
     return onTap == null ? tag : GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: tag);
   }
