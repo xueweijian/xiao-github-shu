@@ -1,0 +1,5 @@
+{
+  "mode": "worktree",
+  "note": "全量 flutter test 不在本脚本执行（并行改 features/ 期间会互相干扰；2 vCPU/4GB 下易 OOM）。",
+  "round2FullSuite": {"tests": 195, "wallSeconds": 62, "concurrency": 2, "source": "docs/06-optimization.md Round-2 实测"}
+}

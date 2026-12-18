@@ -14,4 +14,29 @@ void main() {
     expect(find.text('AI 炼丹师 × 赛博仓鼠'), findsOneWidget);
     expect(find.text('生成分享图'), findsOneWidget);
   });
+
+  testWidgets('成分占比三条进度条和为 100；含伪二维码绘制', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: const ArchetypeScreen()),
+      ),
+    );
+
+    expect(find.text('开源萌新'), findsOneWidget);
+    expect(find.text('捡垃圾大师'), findsOneWidget);
+    expect(find.text('卷王'), findsOneWidget);
+
+    // 仅回收「成分明细」卡片内的三条百分比，之和 = 100
+    final card = find.byKey(const ValueKey('archetype-bars'));
+    final text = tester
+        .widgetList<Text>(find.descendant(of: card, matching: find.byType(Text)))
+        .map((w) => w.data ?? '')
+        .join(' ');
+    final actual = RegExp(r'(\d+)%').allMatches(text).map((m) => int.parse(m.group(1)!));
+    expect(actual.length, 3);
+    expect(actual.reduce((a, b) => a + b), 100);
+
+    // 伪二维码 CustomPaint
+    expect(find.byType(CustomPaint), findsWidgets);
+  });
 }

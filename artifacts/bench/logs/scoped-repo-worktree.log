@@ -1,0 +1,20 @@
+[10:25:22] → flutter test test/features/repo（子集示例）
+00:00 +0: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/code_reader_screen_test.dart
+00:00 +0: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/code_reader_screen_test.dart: 伴读页显示代码逐段解释文本
+00:01 +1: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/code_reader_screen_test.dart: 代码块上方显示 AI 一句话总结卡
+00:01 +2: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/health_screen_test.dart
+00:04 +2: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/health_screen_test.dart: 体检页显示总分与存活率、部署门槛徽章
+00:05 +3: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/health_screen_test.dart: 体检页显示与同类项目对比区块
+00:05 +4: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart
+00:07 +4: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart: 封面下方展示轮播圆点指示器
+00:08 +5: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart: 详情页显示标题与 Star 按钮，点击后切换 Star 状态
+00:09 +6: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart: 详情页 repoId 不存在显示空态
+00:09 +7: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart: 详情页避坑宝典卡片按部署门槛与协议给出提示
+00:09 +8: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart: 详情页一键体验 Demo 按钮点击弹出演示提示
+00:10 +9: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart
+00:12 +9: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 源码页发送评论后评论出现在列表中
+00:13 +10: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 评论区可按最新/最热切换排序
+00:14 +11: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/visualizations_screen_test.dart
+00:16 +11: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/visualizations_screen_test.dart: 可视化页默认展示 MCP 配置，切换到字体预览后有内容
+00:17 +12: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/visualizations_screen_test.dart: 3D 模型卡片可拖拽旋转并显示当前角度
+00:17 +13: All tests passed!

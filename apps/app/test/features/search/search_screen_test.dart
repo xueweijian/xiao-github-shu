@@ -25,4 +25,19 @@ void main() {
 
     expect(find.text('ruff'), findsWidgets);
   });
+
+  testWidgets('SearchScreen 空输入展示社区求助广场，帮帮TA 弹出演示 toast', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: const SearchScreen())),
+    );
+    await tester.pump();
+
+    expect(find.text('社区求助广场'), findsOneWidget);
+    expect(find.text('帮帮TA'), findsNWidgets(3));
+
+    await tester.tap(find.text('帮帮TA').first);
+    await tester.pump();
+
+    expect(find.text('已接下求助（演示）'), findsOneWidget);
+  });
 }

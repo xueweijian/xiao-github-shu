@@ -1,0 +1,262 @@
+{
+  "metric": "routes",
+  "timestamp": "2026-12-18T10:25:14.165633",
+  "routeCount": 28,
+  "totalFirstFrameUs": 4420924,
+  "medianFirstFrameUs": 88295.0,
+  "meanFirstFrameUs": 157890.14285714287,
+  "rows": [
+    {
+      "route": "01a-discover",
+      "location": "/discover",
+      "firstFrameUs": 1146929,
+      "firstFrameMs": "1146.93",
+      "elements": 3069,
+      "layers": 62,
+      "exception": null
+    },
+    {
+      "route": "01b-hot",
+      "location": "/hot",
+      "firstFrameUs": 253369,
+      "firstFrameMs": "253.37",
+      "elements": 2505,
+      "layers": 82,
+      "exception": null
+    },
+    {
+      "route": "02a-hardware",
+      "location": "/hardware",
+      "firstFrameUs": 270220,
+      "firstFrameMs": "270.22",
+      "elements": 725,
+      "layers": 35,
+      "exception": null
+    },
+    {
+      "route": "02b-download",
+      "location": "/repo/mochidiffusion/download",
+      "firstFrameUs": 143284,
+      "firstFrameMs": "143.28",
+      "elements": 512,
+      "layers": 27,
+      "exception": null
+    },
+    {
+      "route": "03a-arena",
+      "location": "/arena",
+      "firstFrameUs": 98657,
+      "firstFrameMs": "98.66",
+      "elements": 594,
+      "layers": 28,
+      "exception": null
+    },
+    {
+      "route": "03b-alternatives",
+      "location": "/alternatives",
+      "firstFrameUs": 80882,
+      "firstFrameMs": "80.88",
+      "elements": 596,
+      "layers": 35,
+      "exception": null
+    },
+    {
+      "route": "04a-detail",
+      "location": "/repo/mochidiffusion",
+      "firstFrameUs": 78508,
+      "firstFrameMs": "78.51",
+      "elements": 602,
+      "layers": 34,
+      "exception": null
+    },
+    {
+      "route": "04b-source",
+      "location": "/repo/openmtp/source",
+      "firstFrameUs": 594917,
+      "firstFrameMs": "594.92",
+      "elements": 636,
+      "layers": 53,
+      "exception": null
+    },
+    {
+      "route": "05a-codereader",
+      "location": "/repo/mochidiffusion/code",
+      "firstFrameUs": 192563,
+      "firstFrameMs": "192.56",
+      "elements": 580,
+      "layers": 37,
+      "exception": null
+    },
+    {
+      "route": "05b-visualizations",
+      "location": "/visualizations",
+      "firstFrameUs": 80871,
+      "firstFrameMs": "80.87",
+      "elements": 451,
+      "layers": 30,
+      "exception": null
+    },
+    {
+      "route": "06a-stargarden",
+      "location": "/star-garden",
+      "firstFrameUs": 46594,
+      "firstFrameMs": "46.59",
+      "elements": 391,
+      "layers": 10,
+      "exception": null
+    },
+    {
+      "route": "06b-health",
+      "location": "/repo/legacy-tool/health",
+      "firstFrameUs": 86517,
+      "firstFrameMs": "86.52",
+      "elements": 484,
+      "layers": 27,
+      "exception": null
+    },
+    {
+      "route": "07a-publish",
+      "location": "/publish",
+      "firstFrameUs": 163841,
+      "firstFrameMs": "163.84",
+      "elements": 916,
+      "layers": 53,
+      "exception": null
+    },
+    {
+      "route": "07b-publish-ai",
+      "location": "/publish/ai",
+      "firstFrameUs": 117687,
+      "firstFrameMs": "117.69",
+      "elements": 776,
+      "layers": 65,
+      "exception": null
+    },
+    {
+      "route": "08a-blindbox",
+      "location": "/blindbox",
+      "firstFrameUs": 46761,
+      "firstFrameMs": "46.76",
+      "elements": 514,
+      "layers": 14,
+      "exception": null
+    },
+    {
+      "route": "08b-archetype",
+      "location": "/archetype",
+      "firstFrameUs": 47272,
+      "firstFrameMs": "47.27",
+      "elements": 450,
+      "layers": 14,
+      "exception": null
+    },
+    {
+      "route": "09a-publish-select",
+      "location": "/publish/select",
+      "firstFrameUs": 80791,
+      "firstFrameMs": "80.79",
+      "elements": 522,
+      "layers": 23,
+      "exception": null
+    },
+    {
+      "route": "09b-wishlist",
+      "location": "/wishlist",
+      "firstFrameUs": 76337,
+      "firstFrameMs": "76.34",
+      "elements": 1009,
+      "layers": 51,
+      "exception": null
+    },
+    {
+      "route": "10a-notes",
+      "location": "/notes",
+      "firstFrameUs": 79666,
+      "firstFrameMs": "79.67",
+      "elements": 760,
+      "layers": 44,
+      "exception": null
+    },
+    {
+      "route": "10b-note-editor",
+      "location": "/notes/editor?id=n1",
+      "firstFrameUs": 101141,
+      "firstFrameMs": "101.14",
+      "elements": 592,
+      "layers": 49,
+      "exception": null
+    },
+    {
+      "route": "11a-profile",
+      "location": "/me",
+      "firstFrameUs": 138878,
+      "firstFrameMs": "138.88",
+      "elements": 1310,
+      "layers": 63,
+      "exception": null
+    },
+    {
+      "route": "11b-bloggers",
+      "location": "/bloggers",
+      "firstFrameUs": 47383,
+      "firstFrameMs": "47.38",
+      "elements": 514,
+      "layers": 26,
+      "exception": null
+    },
+    {
+      "route": "12a-search",
+      "location": "/search",
+      "firstFrameUs": 103976,
+      "firstFrameMs": "103.98",
+      "elements": 655,
+      "layers": 22,
+      "exception": null
+    },
+    {
+      "route": "12b-collections",
+      "location": "/collections",
+      "firstFrameUs": 144474,
+      "firstFrameMs": "144.47",
+      "elements": 1416,
+      "layers": 58,
+      "exception": null
+    },
+    {
+      "route": "13a-messages",
+      "location": "/messages",
+      "firstFrameUs": 90073,
+      "firstFrameMs": "90.07",
+      "elements": 791,
+      "layers": 33,
+      "exception": null
+    },
+    {
+      "route": "13b-teamup",
+      "location": "/team-up",
+      "firstFrameUs": 45610,
+      "firstFrameMs": "45.61",
+      "elements": 583,
+      "layers": 14,
+      "exception": null
+    },
+    {
+      "route": "14a-welcome",
+      "location": "/welcome",
+      "firstFrameUs": 30573,
+      "firstFrameMs": "30.57",
+      "elements": 296,
+      "layers": 10,
+      "exception": null
+    },
+    {
+      "route": "14b-auth",
+      "location": "/auth/github",
+      "firstFrameUs": 33150,
+      "firstFrameMs": "33.15",
+      "elements": 416,
+      "layers": 22,
+      "exception": null
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "mode": "baseline",
+  "apk": "skipped",
+  "reason": "ANDROID_HOME 未设置，flutter doctor 显示无 Android SDK，本 VM 无法构建 APK，未测"
+}

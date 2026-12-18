@@ -1,0 +1,9 @@
+[10:24:50] → flutter test test/perf（A 路由首帧 + B 滚动 + 重建计数）
+00:00 +0: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart
+00:00 +0: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+00:05 +1: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_scroll_test.dart
+00:07 +1: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_scroll_test.dart: B: discover 滚动帧耗时与重建代理
+00:09 +2: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_scroll_test.dart: B: hot 滚动帧耗时与重建代理
+00:09 +3: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/rebuild_counter_test.dart
+00:12 +3: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/rebuild_counter_test.dart: 整页 setState 重建面 > 局部订阅重建面
+00:13 +4: All tests passed!

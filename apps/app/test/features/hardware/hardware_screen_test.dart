@@ -31,4 +31,14 @@ void main() {
 
     expect(find.text(scene.repos.first.titleZh), findsWidgets);
   });
+
+  testWidgets('搜索框按场景标题过滤场景胶囊', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: HardwareScreen())));
+
+    await tester.enterText(find.byType(TextField), '树莓派');
+    await tester.pump();
+
+    expect(find.text('树莓派'), findsWidgets);
+    expect(find.text('N100 小主机'), findsNothing);
+  });
 }

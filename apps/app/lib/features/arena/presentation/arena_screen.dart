@@ -1,7 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
 import '../../../app/theme/tokens.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_state.dart';
@@ -9,284 +8,94 @@ import '../../../core/providers/catalog.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/repo_widgets.dart';
+import '../../../core/widgets/ui.dart';
 
-/// 开源斗兽场：热门项目横向 PK，雷达图对比 + 投票站队
+/// 开源斗兽场：热门项目横向 PK，雷达图对比 + 投票站队 + 评论区
 class ArenaScreen extends ConsumerWidget {
   const ArenaScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  @override Widget build(BuildContext context, WidgetRef ref) {
     final battles = ref.watch(battlesProvider);
-    return Scaffold(
-      backgroundColor: AppColors.bgGradient.first,
-      body: GradientBackground(
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, 96),
-            children: [
-              const AppTopBar(title: '开源斗兽场'),
-              const PageHeader(title: '谁才是真神？', subtitle: '硬核项目 PK · 雷达图对比 · 投票站队'),
-              for (final battle in battles) _BattleCard(battle: battle),
-              const SizedBox(height: AppSpacing.lg),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SectionHeader(title: '社区热门讨论', subtitle: '2.3w 人参与'),
-                    const SizedBox(height: AppSpacing.sm),
-                    const _OpinionRow(
-                      avatar: '李',
-                      name: '@极客老李',
-                      text: '选 Immich，手机备份丝滑到哭，多端同步无感！',
-                      likes: 520,
-                    ),
-                    const _OpinionRow(
-                      avatar: '张',
-                      name: '@摄影师小张',
-                      text: 'PhotoPrism 标签识别更稳，面部识别绝绝子。',
-                      likes: 340,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return Scaffold(backgroundColor: AppColors.bgGradient.first, body: GradientBackground(child: SafeArea(
+      child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, 96), children: [ const AppTopBar(title: '开源斗兽场'),
+        const PageHeader(title: '谁才是真神？', subtitle: '硬核项目 PK · 雷达图对比 · 投票站队'), for (final battle in battles) _BattleCard(battle: battle), ]), )));
   }
 }
 
-class _BattleCard extends ConsumerWidget {
+class _BattleCard extends ConsumerStatefulWidget {
   const _BattleCard({required this.battle});
-
   final ArenaBattle battle;
+  @override ConsumerState<_BattleCard> createState() => _BattleCardState();
+}
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+class _BattleCardState extends ConsumerState<_BattleCard> {
+  final _input = TextEditingController();
+  late final List<_Opinion> _opinions = [ _Opinion(avatar: '李', name: '@极客老李', text: '选 ${widget.battle.left.name}，日常用着顺手，多端同步无感！', likes: 520),
+    _Opinion(avatar: '张', name: '@摄影师小张', text: '${widget.battle.right.name} 在细节表现上更稳，值得一试。', likes: 340), ];
+
+  @override void dispose() { _input.dispose(); super.dispose(); }
+
+  void _send() {
+    final text = _input.text.trim();
+    if (text.isEmpty) return;
+    setState(() => _opinions.add(_Opinion(avatar: '我', name: '我', text: text, likes: 0)));
+    _input.clear();
+    toast(context, '观点已发布');
+  }
+
+  @override Widget build(BuildContext context) {
+    final battle = widget.battle;
     final voted = ref.watch(appStateProvider.select((s) => s.votedBattle[battle.id]));
-    final leftPct = battle.leftPercent;
-    final rightPct = battle.rightPercent;
+    final leftPct = battle.leftPercent, rightPct = battle.rightPercent;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: GlassCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(battle.title, style: AppTextStyles.h2),
-            const SizedBox(height: 2),
-            Text(battle.subtitle, style: AppTextStyles.small),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(child: _SidePane(repo: battle.left, alignEnd: false)),
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.surfaceMuted,
-                    border: Border.all(color: AppColors.line),
-                  ),
-                  child: Text('VS', style: appText(size: 13, weight: FontWeight.w800, color: AppColors.inkSecondary)),
-                ),
-                Expanded(child: _SidePane(repo: battle.right, alignEnd: true)),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            // 双色占比条
-            Row(
-              children: [
-                SizedBox(
-                  width: 52,
-                  child: Text(
-                    formatPercent(leftPct),
-                    style: appText(size: 13, weight: FontWeight.w700, color: AppColors.brandDeep),
-                  ),
-                ),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    child: SizedBox(
-                      height: 10,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: (leftPct * 1000).round().clamp(1, 1000),
-                            child: Container(color: AppColors.brand),
-                          ),
-                          Expanded(
-                            flex: (rightPct * 1000).round().clamp(1, 1000),
-                            child: Container(color: AppColors.info),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  width: 52,
-                  child: Text(
-                    formatPercent(rightPct),
-                    textAlign: TextAlign.right,
-                    style: appText(size: 13, weight: FontWeight.w700, color: AppColors.info),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Text('${formatVotes(battle.leftVotes)} 票', style: AppTextStyles.tiny),
-                const Spacer(),
-                Text('${formatVotes(battle.rightVotes)} 票', style: AppTextStyles.tiny),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: 230,
-              child: RadarChart(
-                RadarChartData(
-                  titleTextStyle: AppTextStyles.tiny,
-                  tickCount: 3,
-                  dataSets: [
-                    RadarDataSet(
-                      dataEntries: [for (final v in battle.leftScores) RadarEntry(value: v)],
-                      fillColor: AppColors.brand.withValues(alpha: 0.22),
-                      borderColor: AppColors.brand,
-                      borderWidth: 2,
-                      entryRadius: 3,
-                    ),
-                    RadarDataSet(
-                      dataEntries: [for (final v in battle.rightScores) RadarEntry(value: v)],
-                      fillColor: AppColors.info.withValues(alpha: 0.18),
-                      borderColor: AppColors.info,
-                      borderWidth: 2,
-                      entryRadius: 3,
-                    ),
-                  ],
-                  getTitle: (index, angle) => RadarChartTitle(text: battle.dimensions[index], angle: angle),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (voted == null)
-              Row(
-                children: [
-                  Expanded(
-                    child: PrimaryButton(
-                      label: '投 ${battle.left.name} 站队',
-                      colors: const [AppColors.brand, AppColors.flame],
-                      height: 46,
-                      onTap: () => ref.read(appStateProvider.notifier).voteBattle(battle.id, 'left'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: PrimaryButton(
-                      label: '投 ${battle.right.name} 站队',
-                      colors: const [AppColors.info, AppColors.purple],
-                      height: 46,
-                      onTap: () => ref.read(appStateProvider.notifier).voteBattle(battle.id, 'right'),
-                    ),
-                  ),
-                ],
-              )
-            else
-              Center(
-                child: Text(
-                  '你已站队 · ${voted == 'left' ? formatPercent(leftPct) : formatPercent(rightPct)}',
-                  style: AppTextStyles.bodyStrong.copyWith(color: AppColors.success),
-                ),
-              ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [for (final tag in battle.tags) TagPill(label: tag, tone: TagTone.neutral, fontSize: 11)],
-            ),
-          ],
-        ),
-      ),
-    );
+    return Padding(padding: const EdgeInsets.only(bottom: AppSpacing.lg), child: GlassCard(child: col([ t(battle.title, AppTextStyles.h2), t(battle.subtitle, AppTextStyles.small), vgap(AppSpacing.md),
+      row([ Expanded(child: _SidePane(repo: battle.left, alignEnd: false)), Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(
+          shape: BoxShape.circle, color: AppColors.surfaceMuted, border: Border.all(color: AppColors.line)),
+          child: Text('VS', style: appText(size: 13, weight: FontWeight.w800, color: AppColors.inkSecondary))), Expanded(child: _SidePane(repo: battle.right, alignEnd: true)), ]), vgap(AppSpacing.md),
+      row([ SizedBox(width: 52, child: t(formatPercent(leftPct), appText(size: 13, weight: FontWeight.w700, color: AppColors.brandDeep))),
+        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(AppRadius.pill), child: SizedBox(height: 10, child: row([
+          Expanded(flex: (leftPct * 1000).round().clamp(1, 1000), child: Container(color: AppColors.brand)),
+          Expanded(flex: (rightPct * 1000).round().clamp(1, 1000), child: Container(color: AppColors.info)), ])))),
+        SizedBox(width: 52, child: t(formatPercent(rightPct), appText(size: 13, weight: FontWeight.w700, color: AppColors.info), align: TextAlign.right)), ]), vgap(6),
+      row([t('${formatVotes(battle.leftVotes)} 票', AppTextStyles.tiny), const Spacer(), t('${formatVotes(battle.rightVotes)} 票', AppTextStyles.tiny)]), vgap(AppSpacing.md),
+      SizedBox(height: 230, child: RadarChart(RadarChartData( titleTextStyle: AppTextStyles.tiny, tickCount: 3, dataSets: [
+          RadarDataSet(dataEntries: [for (final v in battle.leftScores) RadarEntry(value: v)],
+            fillColor: AppColors.brand.withValues(alpha: 0.22), borderColor: AppColors.brand, borderWidth: 2, entryRadius: 3),
+          RadarDataSet(dataEntries: [for (final v in battle.rightScores) RadarEntry(value: v)],
+            fillColor: AppColors.info.withValues(alpha: 0.18), borderColor: AppColors.info, borderWidth: 2, entryRadius: 3), ],
+        getTitle: (index, angle) => RadarChartTitle(text: battle.dimensions[index], angle: angle), ))), vgap(AppSpacing.md), if (voted == null) row([
+          Expanded(child: PrimaryButton(label: '投 ${battle.left.name} 站队', colors: const [AppColors.brand, AppColors.flame],
+            height: 46, onTap: () => ref.read(appStateProvider.notifier).voteBattle(battle.id, 'left'))), hgap(AppSpacing.sm),
+          Expanded(child: PrimaryButton(label: '投 ${battle.right.name} 站队', colors: const [AppColors.info, AppColors.purple],
+            height: 46, onTap: () => ref.read(appStateProvider.notifier).voteBattle(battle.id, 'right'))), ]) else
+        Center(child: t('你已站队 · ${voted == 'left' ? formatPercent(leftPct) : formatPercent(rightPct)}', AppTextStyles.bodyStrong.copyWith(color: AppColors.success))), vgap(AppSpacing.sm),
+      Wrap(spacing: AppSpacing.sm, children: [for (final tag in battle.tags) TagPill(label: tag, fontSize: 11)]), vgap(AppSpacing.md), SectionHeader(title: '评论区', subtitle: '${_opinions.length} 条观点'),
+      vgap(AppSpacing.sm), for (final opinion in _opinions) _OpinionRow(opinion: opinion), row([ Expanded(child: TextField(controller: _input, decoration: const InputDecoration(
+          hintText: '写下你的看法…', border: OutlineInputBorder(), isDense: true, hintStyle: TextStyle(color: AppColors.inkTertiary)))), hgap(AppSpacing.sm),
+        PrimaryButton(label: '发送', icon: Icons.send_rounded, height: 40, expand: false, onTap: _send), ]), ])));
   }
 }
 
 class _SidePane extends StatelessWidget {
   const _SidePane({required this.repo, required this.alignEnd});
-
   final Repo repo;
   final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        CoverArt(repo: repo, radius: 12, height: 64),
-        const SizedBox(height: 8),
-        Text(
-          repo.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.title,
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.star_rounded, size: 13, color: AppColors.amber),
-            const SizedBox(width: 3),
-            Text(formatCount(repo.stats.stars), style: AppTextStyles.tiny),
-          ],
-        ),
-      ],
-    );
-  }
+  @override Widget build(BuildContext context) => col([ CoverArt(repo: repo, radius: 12, height: 64), vgap(8), t(repo.name, AppTextStyles.title),
+      row([const Icon(Icons.star_rounded, size: 13, color: AppColors.amber), hgap(3), t(formatCount(repo.stats.stars), AppTextStyles.tiny)]),
+    ], align: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start);
 }
 
-class _OpinionRow extends StatelessWidget {
-  const _OpinionRow({
-    required this.avatar,
-    required this.name,
-    required this.text,
-    required this.likes,
-  });
-
+class _Opinion {
+  const _Opinion({required this.avatar, required this.name, required this.text, required this.likes});
   final String avatar;
   final String name;
   final String text;
   final int likes;
+}
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppAvatar(text: avatar, colorIndex: 1, size: 32),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: AppTextStyles.label),
-                Text(text, style: AppTextStyles.small, maxLines: 2, overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.favorite_rounded, size: 13, color: AppColors.brand),
-              const SizedBox(width: 3),
-              Text('$likes', style: AppTextStyles.tiny),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+class _OpinionRow extends StatelessWidget {
+  const _OpinionRow({required this.opinion});
+  final _Opinion opinion;
+  @override Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: AppSpacing.md), child: row([ AppAvatar(text: opinion.avatar, colorIndex: 1, size: 32),
+    hgap(AppSpacing.sm), Expanded(child: col([t(opinion.name, AppTextStyles.label), t(opinion.text, AppTextStyles.small, max: 2)])),
+    row([const Icon(Icons.favorite_rounded, size: 13, color: AppColors.brand), hgap(3), t('${opinion.likes}', AppTextStyles.tiny)]), ]));
 }

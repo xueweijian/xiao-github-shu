@@ -30,4 +30,20 @@ void main() {
     // 默认展开：首个合集内的仓库标题应出现
     expect(find.textContaining('把手机相册自动备份到家里 NAS'), findsWidgets);
   });
+
+  testWidgets('CollectionsScreen 二级分类 chips 切换过滤合集', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: const CollectionsScreen())),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('私有云'));
+    await tester.pump();
+    expect(find.text('家庭 NAS 必装清单'), findsOneWidget);
+    expect(find.text('打工人效率三件套'), findsNothing);
+
+    await tester.tap(find.text('全部'));
+    await tester.pump();
+    expect(find.text('打工人效率三件套'), findsOneWidget);
+  });
 }

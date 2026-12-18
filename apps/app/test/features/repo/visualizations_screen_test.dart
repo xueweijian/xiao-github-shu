@@ -16,4 +16,19 @@ void main() {
 
     expect(find.text('Maple Mono'), findsOneWidget);
   });
+
+  testWidgets('3D 模型卡片可拖拽旋转并显示当前角度', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: VisualizationsScreen())),
+    );
+
+    await tester.tap(find.text('3D 模型'));
+    await tester.pump();
+
+    expect(find.textContaining('拖动预览'), findsOneWidget);
+    await tester.drag(find.byType(CustomPaint).first, const Offset(120, 0));
+    await tester.pump();
+
+    expect(find.textContaining('转向'), findsOneWidget);
+  });
 }

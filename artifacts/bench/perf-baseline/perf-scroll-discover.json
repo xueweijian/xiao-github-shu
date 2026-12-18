@@ -1,0 +1,24 @@
+{
+  "metric": "scroll-discover",
+  "timestamp": "2026-12-18T09:17:07.716173",
+  "location": "/discover",
+  "frames": 8,
+  "frameTimesUs": [
+    49717,
+    11150,
+    5398,
+    6786,
+    13261,
+    6175,
+    6901,
+    4390
+  ],
+  "medianFrameUs": 6843.5,
+  "meanFrameUs": 12972.25,
+  "maxFrameUs": 49717,
+  "rebuiltElements": 0,
+  "addedElements": 0,
+  "stableElements": 3075,
+  "elements": 3035,
+  "layers": 62
+}

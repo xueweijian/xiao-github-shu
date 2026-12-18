@@ -1,0 +1,10 @@
+{
+  "mode": "baseline",
+  "wallSeconds": 186,
+  "compileSeconds": 183.1,
+  "exit": 0,
+  "buildWebBytes": 48554143,
+  "mainDartWasmBytes": 4102387,
+  "note": "2vCPU/4GB 并发负载下单次测量；e34768c 干净基线",
+  "timestamp": "2026-12-18"
+}

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gituncle/core/providers/app_state.dart';
+import 'package:gituncle/core/widgets/app_shell.dart';
 import 'package:gituncle/features/welcome/presentation/oauth_consent_screen.dart';
 
 void main() {
@@ -25,5 +26,14 @@ void main() {
 
     final container = ProviderScope.containerOf(tester.element(find.byType(OAuthConsentScreen)));
     expect(container.read(appStateProvider).githubConnected, isTrue);
+  });
+
+  testWidgets('授权卡并列展示 AppAvatar、GitHub 图标与 @login', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: OAuthConsentScreen())));
+
+    expect(find.byType(AppAvatar), findsOneWidget);
+    expect(find.text('🐙'), findsOneWidget);
+    expect(find.text('@geek_user'), findsOneWidget);
+    expect(find.text('不会读取你的私有代码仓库'), findsOneWidget);
   });
 }

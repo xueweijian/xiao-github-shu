@@ -22,4 +22,17 @@ void main() {
 
     expect(find.textContaining('你已站队'), findsOneWidget);
   });
+
+  testWidgets('评论区发送观点后追加到本地列表', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ArenaScreen())));
+
+    await tester.enterText(find.byType(TextField).first, '我站左边，理由充分');
+    await tester.ensureVisible(find.text('发送').first);
+    await tester.pump();
+    await tester.tap(find.text('发送').first);
+    await tester.pump();
+
+    expect(find.text('我站左边，理由充分'), findsOneWidget);
+    expect(find.textContaining('条观点'), findsWidgets);
+  });
 }

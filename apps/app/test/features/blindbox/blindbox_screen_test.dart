@@ -22,4 +22,45 @@ void main() {
     expect(find.textContaining(repo.name), findsWidgets);
     expect(find.text('去项目详情'), findsOneWidget);
   });
+
+  testWidgets('开盒后展示「今日抽中」英雄卡：再抽一次与摸鱼指数五星', (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final repo = container.read(blindboxProvider);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: MaterialApp(home: const BlindboxScreen())),
+    );
+
+    await tester.tap(find.text('开盒'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+
+    expect(find.text('今日抽中：'), findsOneWidget);
+    expect(find.textContaining(repo.titleZh), findsWidgets);
+    expect(find.text('再抽一次'), findsOneWidget);
+    expect(find.textContaining('摸鱼指数'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(5));
+
+    await tester.tap(find.text('再抽一次'));
+    await tester.pump();
+
+    expect(find.text('去项目详情'), findsOneWidget);
+  });
+
+  testWidgets('吃瓜博物馆展示 3 条吃瓜卡；围观按钮弹演示 toast', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: const BlindboxScreen()),
+      ),
+    );
+
+    expect(find.text('GitHub 吃瓜博物馆'), findsOneWidget);
+    expect(find.text('围观'), findsNWidgets(3));
+
+    await tester.tap(find.text('围观').first);
+    await tester.pump();
+
+    expect(find.text('已围观（演示）'), findsOneWidget);
+  });
 }

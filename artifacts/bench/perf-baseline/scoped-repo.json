@@ -1,0 +1,8 @@
+{
+  "mode": "baseline",
+  "subset": "test/features/repo",
+  "wallSeconds": 8.0,
+  "exit": 0,
+  "note": "日志时间戳 00:00→00:08，12 例；墙钟含冷编译，受并发负载影响",
+  "source": "logs/scoped-repo-baseline.log"
+}

@@ -17,4 +17,30 @@ void main() {
     expect(find.text('手动填写发布'), findsOneWidget);
     expect(find.text('AI 种草工坊'), findsOneWidget);
   });
+
+  testWidgets('封面色块可选中；添加图片按钮弹演示 toast', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: const PublishScreen()),
+      ),
+    );
+
+    // 4 个封面渐变色块
+    final covers = find.bySemanticsLabel(RegExp(r'封面\d'));
+    expect(covers, findsNWidgets(4));
+
+    // 选中第二个封面
+    final cover = find.bySemanticsLabel('封面1');
+    await tester.ensureVisible(cover);
+    await tester.tap(cover);
+    await tester.pump();
+
+    // 点「＋ 添加图片」→ 演示 toast
+    final add = find.textContaining('添加图片');
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pump();
+
+    expect(find.text('已添加 1 张图片（演示）'), findsOneWidget);
+  });
 }

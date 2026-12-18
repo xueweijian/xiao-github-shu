@@ -11,4 +11,44 @@ void main() {
     expect(find.text('给爸妈家搭 NAS 相册'), findsOneWidget);
     expect(find.text('只有你能看见'), findsOneWidget);
   });
+
+  testWidgets('分类频道胶囊可按源码解析 / 部署日记 / 代码片段过滤笔记', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: NotesListScreen())));
+
+    expect(find.text('全部笔记'), findsOneWidget);
+    expect(find.text('源码解析'), findsOneWidget);
+    expect(find.text('部署日记'), findsOneWidget);
+    expect(find.text('灵感碎片'), findsOneWidget);
+    expect(find.text('代码片段'), findsOneWidget);
+
+    await tester.tap(find.text('部署日记'));
+    await tester.pump();
+    expect(find.text('给爸妈家搭 NAS 相册'), findsOneWidget);
+    expect(find.text('MochiDiffusion 本地出图笔记'), findsNothing);
+
+    await tester.tap(find.text('源码解析'));
+    await tester.pump();
+    expect(find.text('MochiDiffusion 本地出图笔记'), findsOneWidget);
+
+    await tester.tap(find.text('代码片段'));
+    await tester.pump();
+    expect(find.text('周末给旧安卓机倒照片'), findsOneWidget);
+  });
+
+  testWidgets('笔记卡片底部展示私密标记与字数', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: NotesListScreen())));
+
+    expect(find.textContaining('私密'), findsWidgets);
+    expect(find.textContaining('字'), findsWidgets);
+  });
+
+  testWidgets('搜索框按标题 / 标签过滤笔记', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: NotesListScreen())));
+
+    await tester.enterText(find.byType(TextField), 'NAS');
+    await tester.pump();
+
+    expect(find.text('给爸妈家搭 NAS 相册'), findsOneWidget);
+    expect(find.text('MochiDiffusion 本地出图笔记'), findsNothing);
+  });
 }

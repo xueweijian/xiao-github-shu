@@ -9,15 +9,13 @@ import 'theme/tokens.dart';
 class GitUncleApp extends ConsumerStatefulWidget {
   const GitUncleApp({super.key});
 
-  @override
-  ConsumerState<GitUncleApp> createState() => _GitUncleAppState();
+  @override ConsumerState<GitUncleApp> createState() => _GitUncleAppState();
 }
 
 class _GitUncleAppState extends ConsumerState<GitUncleApp> {
   late final router = createRouter();
 
-  @override
-  void initState() {
+  @override void initState() {
     super.initState();
     if (LocalStore.isReady) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -26,14 +24,8 @@ class _GitUncleAppState extends ConsumerState<GitUncleApp> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: '小github叔 GitUncle',
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      routerConfig: router,
-      builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child ?? const SizedBox.shrink()),
-    );
+  @override Widget build(BuildContext context) {
+    return MaterialApp.router( title: '小github叔 GitUncle', debugShowCheckedModeBanner: false, theme: buildAppTheme(), routerConfig: router,
+      builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child ?? const SizedBox.shrink()), );
   }
 }

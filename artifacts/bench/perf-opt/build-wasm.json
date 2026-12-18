@@ -1,0 +1,10 @@
+{
+  "mode": "opt",
+  "wallSeconds": 164,
+  "compileSeconds": 158.4,
+  "exit": 0,
+  "buildWebBytes": 48550495,
+  "mainDartWasmBytes": 4099516,
+  "note": "2vCPU/4GB 并发负载下单次测量；基线 wasm 见 perf-baseline/build-wasm.json",
+  "timestamp": "2026-12-18"
+}

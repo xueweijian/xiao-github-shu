@@ -33,4 +33,14 @@ void main() {
 
     expect(container.read(notesProvider).length, 4);
   });
+
+  testWidgets('粗体按钮在光标处插入 **粗体** 标记', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: NoteEditorScreen())));
+
+    await tester.tap(find.bySemanticsLabel('粗体'));
+    await tester.pump();
+
+    final field = tester.widget<TextField>(find.byType(TextField).last);
+    expect(field.controller!.text, '**粗体**');
+  });
 }

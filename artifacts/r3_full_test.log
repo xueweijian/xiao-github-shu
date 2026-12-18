@@ -1,0 +1,220 @@
+00:00 +0: loading /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart
+00:00 +0: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /search/repositories：路径 / query / 头 正确，返回映射后结果
+00:00 +1: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /search/repositories：路径 / query / 头 正确，返回映射后结果
+00:00 +2: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /search/repositories：路径 / query / 头 正确，返回映射后结果
+00:00 +3: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /search/repositories：路径 / query / 头 正确，返回映射后结果
+00:00 +4: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /search/repositories：路径 / query / 头 正确，返回映射后结果
+00:00 +5: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /repos/{owner}/{repo}：repoByFullName 路径为 /repos/owner/repo
+00:00 +6: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/github_api_test.dart: GET /users/{login}：路径与用户字段解析
+00:02 +7: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/providers_test.dart: dioProvider：4s 短超时 + UA / Accept 头注入
+00:02 +8: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/providers_test.dart: provider 链路：api → remoteSource → repository 类型正确
+00:02 +9: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/providers_test.dart: repoRemoteSourceProvider 可被 FakeRepoRemoteSource 覆盖注入
+00:02 +10: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/providers_test.dart: hotReposProvider：远端成功用远端列表，兜底回退本地 allRepos
+00:02 +11: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: GithubRepoRemoteSource trending() 调用搜索接口并映射为 Repo 列表
+00:02 +12: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: RepoRepository 兜底策略 远端成功 → source=remote
+00:03 +13: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: RepoRepository 兜底策略 远端抛 DioException（超时/500）→ 兜底种子，source=seed 且 error 非空，不抛异常
+00:03 +14: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: RepoRepository 兜底策略 远端返回空列表 → 兜底种子
+00:03 +15: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: RepoRepository 兜底策略 fetch(fullName) 远端查不到 → 种子按全名匹配兜底
+00:03 +16: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: RepoRepository 兜底策略 fetch(fullName) 远端命中 → source=remote
+00:03 +17: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: FakeRepoRemoteSource 行为 按固定列表返回；byFullName 覆盖单仓查询
+00:03 +18: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: FakeRepoRemoteSource 行为 配置 error 时所有调用抛出该异常
+00:03 +19: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: FakeRepoRemoteSource 行为 配置 delay 时按延迟返回
+00:03 +20: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: FakeRepoRemoteSource 行为 计数器记录 trending / 单仓调用次数
+00:03 +21: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: BFF 映射幂等性 同一 DTO 映射两次，关键字段完全相等
+00:03 +22: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/api/repo_repository_test.dart: BFF 映射幂等性 兜底默认值符合约定：category=recommend / license 未知 / deploy=cli / health=thriving / genuine=90
+00:05 +23: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/fingerprint_test.dart: 种子数据指纹与 golden 一致
+00:06 +24: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/format_test.dart: formatCount 千分位 / 万 / 千
+00:06 +25: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/fingerprint_test.dart: 设计 token 数值不变
+00:06 +26: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/fingerprint_test.dart: 设计 token 数值不变
+00:06 +27: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/fingerprint_test.dart: 设计 token 数值不变
+00:06 +28: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/format_test.dart: formatRelativeTime 相对时间
+00:06 +29: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/format_test.dart: formatPercent / formatVotes
+00:06 +30: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/format_test.dart: truncateMiddle 保留首尾
+00:09 +31: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 种子数据健壮性 19 个种子仓库且 id 唯一
+00:09 +32: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 种子数据健壮性 每仓快照最后一条 = 当前 Star，且日期升序
+00:09 +33: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 种子数据健壮性 评论、笔记、战斗等辅助种子非空
+00:09 +34: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 种子数据健壮性 健康报告工厂按仓库状态产出
+00:09 +35: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 热榜计算 总榜按 Star 数降序
+00:09 +36: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 热榜计算 1 天榜按近 1 天涨星降序且 delta 非负
+00:09 +37: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 热榜计算 黑马榜只收 5 万星以下仓库
+00:09 +38: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 热榜计算 limit 生效
+00:09 +39: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 发现流 / 搜索 / 平替 关注流只包含已关注作者
+00:09 +40: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 发现流 / 搜索 / 平替 分类筛选生效
+00:09 +41: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 发现流 / 搜索 / 平替 最新流按更新时间降序
+00:09 +42: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 发现流 / 搜索 / 平替 搜索命中名称、空关键词返回空
+00:09 +43: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/core/ranking_test.dart: 发现流 / 搜索 / 平替 平替查询命中映射
+00:10 +44: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/arena/alternatives_screen_test.dart: 平替页渲染全部映射，输入关键词后过滤结果
+00:12 +45: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/arena/arena_screen_test.dart: 斗兽场渲染对战标题与 VS，投票后显示已站队
+00:12 +46: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/arena/arena_screen_test.dart: 斗兽场渲染对战标题与 VS，投票后显示已站队
+00:14 +47: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/arena/arena_screen_test.dart: 评论区发送观点后追加到本地列表
+00:15 +48: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/blindbox/archetype_screen_test.dart: 成分名片展示主称号
+00:16 +49: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/blindbox/archetype_screen_test.dart: 成分占比三条进度条和为 100；含伪二维码绘制
+00:17 +50: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/blindbox/blindbox_screen_test.dart: 开盒后揭晓仓库名与详情入口
+00:20 +51: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/blindbox/blindbox_screen_test.dart: 开盒后展示「今日抽中」英雄卡：再抽一次与摸鱼指数五星
+00:20 +52: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/collections/collections_screen_test.dart: CollectionsScreen 渲染 seedCollections 全部标题
+00:20 +53: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/collections/collections_screen_test.dart: CollectionsScreen 渲染 seedCollections 全部标题
+00:22 +54: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/collections/collections_screen_test.dart: CollectionsScreen 展开合集可见内部仓库行
+00:22 +55: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/collections/collections_screen_test.dart: CollectionsScreen 二级分类 chips 切换过滤合集
+00:23 +56: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/community/team_up_screen_test.dart: 点「申请加入」后变为「已申请」
+00:25 +57: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/community/team_up_screen_test.dart: 悬赏 Issue 卡展示赏金；查看 Issue 按钮弹演示 toast
+00:25 +58: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/community/wishlist_screen_test.dart: 喂食后文案切换；助力后按钮变为「已助力」
+00:29 +59: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/discover_screen_test.dart: DiscoverScreen 渲染出 RepoCard 与分类胶囊
+00:29 +60: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/discover_screen_test.dart: DiscoverScreen 渲染出 RepoCard 与分类胶囊
+00:31 +61: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/discover_screen_test.dart: DiscoverScreen 切换 FeedTab 后仍渲染卡片
+00:32 +62: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: HotScreen 默认渲染热榜条目
+00:32 +63: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: HotScreen 默认渲染热榜条目
+00:33 +64: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: HotScreen 默认渲染热榜条目
+00:33 +65: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/discover_screen_test.dart: 远端失败：保留种子、显示「本地种子兜底」与错误提示，重试再次调用
+00:34 +66: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: HotScreen 切换到 1 天榜后列表刷新
+00:34 +67: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: HotScreen 切换到 1 天榜后列表刷新
+00:35 +68: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: HotScreen 右上角搜索入口与前三名奖牌标识
+00:35 +69: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: 热榜远端成功：榜单采用远端仓库并按 Star 降序
+00:36 +70: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/discover/hot_screen_test.dart: 热榜远端失败：回退本地种子榜单，条目照常渲染
+00:37 +71: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/hardware/download_screen_test.dart: 下载页识别设备、展示安装包，点下载弹出演示 SnackBar
+00:38 +72: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/hardware/download_screen_test.dart: 顶部绿色主 CTA 展示版本号，点击弹出演示下载提示
+00:39 +73: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/hardware/hardware_screen_test.dart: 硬件专区渲染场景、slogan 与推荐仓库卡
+00:41 +74: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/hardware/hardware_screen_test.dart: 切换场景胶囊后展示对应场景的仓库
+00:41 +75: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/hardware/hardware_screen_test.dart: 搜索框按场景标题过滤场景胶囊
+00:42 +76: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/messages/messages_screen_test.dart: 点击消息后未读数减少
+00:44 +77: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/messages/messages_screen_test.dart: 分类 Tab 按类型过滤；未读统计卡展示各类型未读数
+00:44 +78: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/notes/note_editor_screen_test.dart: 新建笔记保存后笔记数 +1
+00:48 +79: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/notes/note_editor_screen_test.dart: 粗体按钮在光标处插入 **粗体** 标记
+00:48 +80: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/notes/notes_list_screen_test.dart: 笔记列表展示种子笔记标题
+00:49 +81: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/notes/notes_list_screen_test.dart: 分类频道胶囊可按源码解析 / 部署日记 / 代码片段过滤笔记
+00:50 +82: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/notes/notes_list_screen_test.dart: 笔记卡片底部展示私密标记与字数
+00:50 +83: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/notes/notes_list_screen_test.dart: 搜索框按标题 / 标签过滤笔记
+00:50 +84: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/profile/bloggers_screen_test.dart: 点关注后文案变为已关注
+00:53 +85: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/profile/bloggers_screen_test.dart: 博主卡片大事订阅开关可本地切换
+00:54 +86: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/profile/profile_screen_test.dart: 统计行标签与设计一致：关注 / 粉丝 / Star / 私人笔记
+00:56 +87: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/profile/profile_screen_test.dart: 我的页展示用户名与快捷入口
+00:56 +88: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/profile/profile_screen_test.dart: 我的页大事订阅三个开关可本地切换
+00:57 +89: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/publish/publish_ai_screen_test.dart: 输入项目名后点生成，出现候选文案卡
+00:59 +90: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/publish/publish_ai_screen_test.dart: 切到「部署型」后文案突出三步跑起来与部署门槛
+01:00 +91: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/publish/publish_screen_test.dart: 未连接 GitHub 时显示「连接 GitHub 授权」按钮
+01:01 +92: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/publish/publish_screen_test.dart: 封面色块可选中；添加图片按钮弹演示 toast
+01:02 +93: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/publish/publish_select_screen_test.dart: 未连接时展示去授权引导
+01:06 +94: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/code_reader_screen_test.dart: 伴读页显示代码逐段解释文本
+01:07 +95: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/health_screen_test.dart: 体检页显示总分与存活率、部署门槛徽章
+01:07 +96: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/health_screen_test.dart: 体检页显示总分与存活率、部署门槛徽章
+01:09 +97: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/health_screen_test.dart: 体检页显示与同类项目对比区块
+01:11 +98: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_detail_screen_test.dart: 封面下方展示轮播圆点指示器
+01:13 +99: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 源码页发送评论后评论出现在列表中
+01:13 +100: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 源码页发送评论后评论出现在列表中
+01:14 +101: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 源码页发送评论后评论出现在列表中
+01:14 +102: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 源码页发送评论后评论出现在列表中
+01:14 +103: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 源码页发送评论后评论出现在列表中
+01:14 +104: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/repo_source_screen_test.dart: 评论区可按最新/最热切换排序
+01:17 +105: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/repo/visualizations_screen_test.dart: 可视化页默认展示 MCP 配置，切换到字体预览后有内容
+01:18 +106: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/search/search_screen_test.dart: SearchScreen 空输入展示热搜标签与入口
+01:18 +107: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/search/search_screen_test.dart: SearchScreen 空输入展示热搜标签与入口
+01:19 +108: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/search/search_screen_test.dart: SearchScreen 输入关键词后展示匹配结果
+01:19 +109: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/search/search_screen_test.dart: SearchScreen 空输入展示社区求助广场，帮帮TA 弹出演示 toast
+01:23 +110: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/star_garden/star_garden_screen_test.dart: Star 宝库按分组展示已 Star 仓库
+01:24 +111: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/oauth_consent_screen_test.dart: 确认授权后写入 githubConnected 状态
+01:24 +112: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/oauth_consent_screen_test.dart: 确认授权后写入 githubConnected 状态
+01:24 +113: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/oauth_consent_screen_test.dart: 确认授权后写入 githubConnected 状态
+01:25 +114: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/oauth_consent_screen_test.dart: 确认授权后写入 githubConnected 状态
+01:25 +115: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/oauth_consent_screen_test.dart: 确认授权后写入 githubConnected 状态
+01:26 +116: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/oauth_consent_screen_test.dart: 授权卡并列展示 AppAvatar、GitHub 图标与 @login
+01:28 +117: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/welcome_screen_test.dart: 欢迎页展示 slogan 与登录按钮
+01:29 +118: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/features/welcome/welcome_screen_test.dart: 吉祥物为 CustomPaint 几何插画并保留 emoji 兜底
+01:29 +119: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 01a-discover
+01:33 +120: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+01:35 +121: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+01:37 +122: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+01:38 +123: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+01:39 +124: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+01:40 +125: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_routes_test.dart: A: 28 路由首帧构建基准
+01:42 +126: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 04a-detail
+01:42 +127: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 04b-source
+01:43 +128: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 05a-codereader
+01:44 +129: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 05b-visualizations
+01:45 +130: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_scroll_test.dart: B: discover 滚动帧耗时与重建代理
+01:46 +131: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_scroll_test.dart: B: discover 滚动帧耗时与重建代理
+01:48 +132: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/perf_scroll_test.dart: B: discover 滚动帧耗时与重建代理
+01:48 +133: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 07a-publish
+01:49 +134: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 07a-publish
+01:49 +135: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 07b-publish-ai
+01:50 +136: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 08a-blindbox
+01:51 +137: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 08b-archetype
+01:52 +138: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 09a-publish-select
+01:53 +139: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 09b-wishlist
+01:54 +140: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/perf/rebuild_counter_test.dart: 整页 setState 重建面 > 局部订阅重建面
+01:55 +141: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 10a-notes
+01:56 +142: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 10b-note-editor
+01:57 +143: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11a-profile
+01:58 +144: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +145: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +146: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +147: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +148: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +149: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +150: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +151: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +152: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +153: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 11b-bloggers
+01:59 +154: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/feed_search_alternatives_test.dart: I6 平替 按 paidName 查询结果包含该映射的全部仓库
+01:59 +155: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12a-search
+02:00 +156: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:01 +157: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:01 +158: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:01 +159: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:01 +160: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:01 +161: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:02 +162: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:02 +163: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 12b-collections
+02:02 +164: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 13a-messages
+02:03 +165: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 13b-teamup
+02:04 +166: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 14a-welcome
+02:04 +167: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 14a-welcome
+02:04 +168: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 14a-welcome
+02:04 +169: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/goldens/shots_test.dart: shot 14b-auth
+02:06 +170: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/min_smoke_test.dart: abs(x) 恒非负 (testing 100 inputs)
+02:06 +171: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/min_smoke_test.dart: formatTag 幂等：两次调用结果相同 (testing 100 inputs)
+02:09 +172: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: Bug #3 HotRange 全覆盖 每个枚举值都被 buildRanking 接受且返回非空榜单
+02:09 +173: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: Bug #3 HotRange 全覆盖 rank 从 1 连续递增
+02:09 +174: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 total 按 stars 非增；delta 非负
+02:09 +175: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 HotRange.day1 按 delta 非增，同 delta 按 stars 非增
+02:09 +176: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 HotRange.day3 按 delta 非增，同 delta 按 stars 非增
+02:09 +177: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 HotRange.day7 按 delta 非增，同 delta 按 stars 非增
+02:09 +178: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 HotRange.arena 按 delta 非增，同 delta 按 stars 非增
+02:09 +179: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 darkHorse 全量 stars<50000 且按 delta/stars 非增
+02:09 +180: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I2 热榜单调 榜单长度 = min(limit, 候选数)
+02:09 +181: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I3 涨星语义 空快照 / days<=0 返回 0
+02:09 +182: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I3 涨星语义 相同快照涨星为 0 (testing 100 inputs)
+02:09 +183: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/relative_time_property_test.dart: I11 formatRelativeTime now 本身 → 「刚刚」
+02:09 +184: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I3 涨星语义 单调增快照：窗口越长 delta 不更小 (testing 100 inputs)
+02:09 +185: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I3 涨星语义 单调增快照：窗口越长 delta 不更小 (testing 100 inputs)
+02:09 +186: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/relative_time_property_test.dart: I11 formatRelativeTime fuzz 时间点输出属于已知相对时间集合 (testing 100 inputs)
+02:09 +187: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/ranking_property_test.dart: I3 涨星语义 starVelocity == delta / days (testing 100 inputs)
+02:11 +188: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/router_coverage_property_test.dart: router.dart 引用了全部 28 个页面类
+02:11 +189: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:11 +190: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:14 +191: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:14 +192: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:14 +193: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:14 +194: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:14 +195: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:14 +196: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/repo_card_layout_property_test.dart: 各宽度下 RepoCard 单行布局无溢出异常
+02:17 +197: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleLike 连点两次恢复原状 (testing 100 inputs)
+02:17 +198: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleSave 连点两次恢复原状 (testing 100 inputs)
+02:17 +199: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/structural_invariants_test.dart: 合集自洽（I1 补充） 每个合集 items 非空、repoCount == items.length、条目均来自 seedRepos
+02:17 +200: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleStar 连点两次恢复原状 (testing 100 inputs)
+02:17 +201: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleStar 连点两次恢复原状 (testing 100 inputs)
+02:17 +202: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleStar 连点两次恢复原状 (testing 100 inputs)
+02:17 +203: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleStar 连点两次恢复原状 (testing 100 inputs)
+02:17 +204: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleStar 连点两次恢复原状 (testing 100 inputs)
+02:17 +205: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleFollowAuthor 连点两次恢复原状 (testing 100 inputs)
+02:17 +206: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 切换类操作对合（involution） toggleStar 返回值 == 调用后集合是否包含该 id (testing 100 inputs)
+02:17 +207: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 评论 非空文本使顶层评论 +1；空 / 空白不改变状态
+02:17 +208: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 评论 回复不改变顶层条数，目标评论 replies +1
+02:17 +209: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 评论 toggleCommentLike 只 +1
+02:17 +210: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 许愿 / 组队 / 投票幂等 supportWish 同一 wishId 连点两次 supporters 只 +1
+02:17 +211: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 许愿 / 组队 / 投票幂等 joinTeamUp 同一 id 连点两次 applicants 只 +1
+02:17 +212: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 许愿 / 组队 / 投票幂等 voteBattle 重复投同侧只记一票（覆盖不累加）
+02:17 +213: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 笔记 saveNote 新建使条数 +1；同 id 再存不增加；deleteNote 后不存在
+02:17 +214: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 愿望与发布 addWish 空白不生效
+02:17 +215: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/state_machine_property_test.dart: I7 愿望与发布 publishRepo 同名不重复入库；fullName == owner/name
+02:19 +216: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/workflow_yaml_property_test.dart: 工作流文件齐全且含 name: / on: / jobs: 结构键
+02:19 +217: /home/user/Doubao/chats/38461028241221122/repo/apps/app/test/property/workflow_yaml_property_test.dart: 每个工作流 YAML 都可被 yaml.safe_load 解析（含 release-android.yml）
+02:20 +218: All tests passed!

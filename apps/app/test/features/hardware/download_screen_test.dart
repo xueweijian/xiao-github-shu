@@ -18,4 +18,18 @@ void main() {
 
     expect(find.textContaining('已开始下载'), findsOneWidget);
   });
+
+  testWidgets('顶部绿色主 CTA 展示版本号，点击弹出演示下载提示', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: DownloadScreen(repoId: kDownloadRepo.id))),
+    );
+
+    expect(find.textContaining('点这一个下载就对了'), findsOneWidget);
+    expect(find.textContaining('v2.4.1'), findsWidgets);
+
+    await tester.tap(find.textContaining('点这一个下载就对了'));
+    await tester.pump();
+
+    expect(find.textContaining('已开始下载'), findsOneWidget);
+  });
 }

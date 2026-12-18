@@ -1,0 +1,24 @@
+{
+  "metric": "scroll-hot",
+  "timestamp": "2026-12-18T10:25:18.450255",
+  "location": "/hot",
+  "frames": 8,
+  "frameTimesUs": [
+    34077,
+    6928,
+    6240,
+    9070,
+    8940,
+    6438,
+    5611,
+    6063
+  ],
+  "medianFrameUs": 6683.0,
+  "meanFrameUs": 10420.875,
+  "maxFrameUs": 34077,
+  "rebuiltElements": 0,
+  "addedElements": 0,
+  "stableElements": 2545,
+  "elements": 2505,
+  "layers": 82
+}

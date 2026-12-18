@@ -15,6 +15,12 @@ V1 前端已落地 Flutter 实现：发现流 / 热榜 / 项目详情 / 源码�
 | [docs/03-design-system.md](docs/03-design-system.md) | 页面与组件清单（早期版本，细节以 `design/` 为准） |
 | [docs/04-data-and-compliance.md](docs/04-data-and-compliance.md) | GitHub API 现实约束、合规风险 |
 | [docs/05-ideas-backlog.md](docs/05-ideas-backlog.md) | 产品创意清单 + 可行性标注 |
+| [docs/05-data-layer.md](docs/05-data-layer.md) | GitHub API 客户端 + BFF 适配 + 种子兜底数据层 |
+| [docs/06-optimization.md](docs/06-optimization.md) | 性能与验证基准（真实测量数字） |
+| [docs/07-code-reduction.md](docs/07-code-reduction.md) | lib 行数减半与等价性复核 |
+| [docs/08-bug-regression-properties.md](docs/08-bug-regression-properties.md) | 已修 Bug → 属性 / 回归测试映射 |
+| [docs/09-invariants.md](docs/09-invariants.md) | 隐含不变量清单、判定分级与可判定边界 |
+| [docs/10-tdd-evidence.md](docs/10-tdd-evidence.md) | TDD 证据台账：测试用例 ↔ 实现文件对应 |
 | [design/](design/README.md) | 设计原图、28 屏逐页说明、组件、token、实现优先级 |
 | [AGENTS.md](AGENTS.md) | 协作与工程铁律（Actions / 测试 / 截图验收 / 禁止重复造轮子） |
 
@@ -88,3 +94,23 @@ scripts/              # 辅助脚本
 ## 参与方式
 
 Issues / PR 欢迎。动手前请先读 [AGENTS.md](AGENTS.md)：Actions 做 CI/CD、必须有测试、每页完成必须截图与设计图比对、优先复用成熟开源方案。
+
+## Round-2 收尾（2026-12-18）
+
+- **数据层真正接通**：`apps/app/lib/core/api/`（dio + retrofit `GithubApi`，`@JsonSerializable` DTO，`bff_mapper` 幂等兜底映射，`FakeRepoRemoteSource` 可注入假远端，`RepoRepository` 远端优先/超时/空/异常→种子兜底永不抛），`catalog.dart` 暴露 `dioProvider/githubApiProvider/repoRemoteSourceProvider/repoRepositoryProvider/trendingFeedProvider`；详见 `docs/05-data-layer.md`。页面仍消费种子+本地态，切换到 `trendingFeedProvider` 为下一步。
+- **28 屏截图 + 评审**：`apps/app/test/goldens/shots_test.dart` 生成 28 张 390×844@2x 截图 → `apps/app/test/goldens/shots/`；`scripts/compare-shots.sh` 产出 `artifacts/compare/*-vs-design.png` 与 `INDEX.md`；评审 `design/REVIEW.md`。
+- **设计差距补齐**：避坑宝典/一键体验 Demo、评论排序、AI 一句话总结、3D 拖拽旋转、同类对比条、发现页横幅、热榜奖牌、社区求助广场、合集二级 chips、大事订阅开关、4 风格工坊、许愿池二级 Tab、消息分类+未读统计、吃瓜博物馆、成分进度条+伪二维码、悬赏 Issue 卡、封面选色/添加图片、Markdown 工具条、示例归类等（均有 widget 测试）。
+- **代码减半**：`lib/` 手写行 10,239 → **3,897（38.1%，−63.2%）**，详见 `docs/07-code-reduction.md`。
+- **属性测试与不变量**：glados 62 例 `test/property/**`；`docs/08-bug-regression-properties.md`、`docs/09-invariants.md`；修复 C1（release-android.yml 步骤名加引号）、C2（selfhost repoCount 6→4）。
+- **性能**：全量 `flutter test` 58→195 例、耗时 ~105s→62s（`--concurrency=2`），100× 未达成，真实数字见 `docs/06-optimization.md`。
+- **验收**：`dart analyze lib test` 0 issue；`flutter test --concurrency=2` → **195 passed**；`flutter test test/goldens/shots_test.dart` → 28 passed（零溢出断言）；移除 6 个未使用依赖（freezed/freezed_annotation/cached_network_image/intl/flutter_localizations/cupertino_icons）。
+- **已知未做**：截图环境彩色 emoji 仍渲染为 tofu（flutter_tester 不支持 NotoColorEmoji/CBDT，真机正常）；真实 GitHub OAuth/BFF 上线与页面消费远端 feed 未做；REVIEW 中 P2 级结构偏差（如盲盒「今日抽中」卡、笔记分类频道）部分未做。
+
+## Round-3 收尾（2026-12-18）
+
+- **性能推向极致**：`scripts/bench.sh` + `apps/app/test/perf/` 可复现基准（28 路由首帧/元素/图层、discover/hot 滚动帧、重建计数、wasm 构建、scoped 子集）；终态串行实测：28 路由首帧总 4420.9 ms（中位 88.30 ms）、discover/hot 滚动中位帧 13.45/6.68 ms、全量 `flutter test` **218 例 156 s**、28 屏截图 46 s、wasm 164 s / 48.55 MB。core widgets 保留优化：const 缓存、TextStyle 静态复用、`PrimaryButton` 启用态去 `Opacity`（每按钮 −1 element、−1~6 layers）；`RepaintBoundary` 实验因在图元层无收益且 +19 el/+38 layers 已撤回。**100× 未达成**，真实数字、测量边界（无 GPU/无真机/2 vCPU 4GB）与页面层下一步清单见 `docs/06-optimization.md`。
+- **emoji tofu 已修复**：打包 `apps/app/assets/fonts/NotoEmoji-Regular.ttf`（单色轮廓字体，1.98 MB）并注册 `NotoEmoji` family，`tokens.dart` 的 `kFontFallback` 追加 `NotoEmoji`，`shots_test.dart` 用 `FontLoader('NotoEmoji')` 加载（支持磁盘/rootBundle 回退）；28 屏重截目检 emoji 均为轮廓图形，`design/REVIEW.md` 与 `artifacts/compare/` 已更新。仍存：代码/JSON/编辑器正文的等宽字体方块与部分胶囊文案乱码（非 emoji）。
+- **P2 设计偏差补齐**：盲盒「今日抽中」英雄卡+摸鱼指数（08a）、笔记频道胶囊+私密/字数脚注（10a）、Star 宝库 2×2 智能文件夹+Changelog 快报+k 格式化（06a）、主页四格统计+收藏夹行（11a）、详情 CTA 配色+封面圆点（04a）；未做：成分名片三段标签重做、博主真实头像、编辑器等宽字体（原因见 `design/REVIEW.md`/汇报）。
+- **数据层接页面**：`discover_screen` 首屏立即显示种子，`trendingFeedProvider` 到达后升级远端列表并显示来源 chip（`GitHub 实时`/`本地种子兜底`）+ 错误原因 + 重试（`ref.invalidate`）；`hot_screen` 改用 `hotReposProvider`（远端成功用远端 repos 经 `buildRanking`，否则种子）；dio 短超时 4s；`FakeRepoRemoteSource` 增调用计数与零延迟微任务；新增 6 个测试（discover 3 / hot 2 / api 1）+ 既有 discover/hot 6 例改注入确定性 fake；范围外接入（fetch/搜索/BFF 域名）未做。
+- **属性/不变量/文档**：`test/property/**` **67 例**（62 既有 + 5 确定性结构不变量 `structural_invariants_test.dart`）；`docs/09-invariants.md` 共 **17 条**不变量（新增 I12–I17，A 级可形式化确定性 8 条 / B 抽样 7 条 / C 测试支撑 2 条并标注缺口）；`docs/08` 补 C4 指纹拦错、C5 四屏溢出、C6 emoji；新建 `docs/10-tdd-evidence.md`（TDD 台账，诚实声明无法从 git 逐 commit 还红阶段）；`docs/07` 逐文件等价性复核（`wc -l` 保留 38.1%，Round-3 后 lib 4,169 行 = 40.7%）。
+- **验收**：`dart analyze lib test` → `No issues found!`；`flutter test --concurrency=2` → **+218 All tests passed!**（156 s）；`flutter test test/goldens/shots_test.dart --concurrency=1` → `+28 All tests passed!`（46 s）；`bash scripts/compare-shots.sh` → 28 张对照 + INDEX。
