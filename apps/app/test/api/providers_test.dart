@@ -96,7 +96,7 @@ void main() {
       expect(upgraded.error, isNull);
     });
 
-    test('远端失败 / 超时：保持本地种子并记录失败原因，不抛异常', () async {
+    test('远端失败 / 超时：保持本地种子并记录短中文原因，不抛异常、不上屏原始异常', () async {
       final fake = FakeRepoRemoteSource(error: Exception('offline'));
       final container = ProviderContainer(overrides: [
         repoRemoteSourceProvider.overrideWithValue(fake),
@@ -107,7 +107,10 @@ void main() {
       final state = container.read(repoDetailProvider('ruff'));
       expect(state.repo?.id, 'ruff');
       expect(state.isRemote, false);
-      expect(state.error, contains('offline'));
+      expect(state.error, isNotNull);
+      expect(state.error, isNot(contains('offline')));
+      expect(state.error, isNot(contains('Exception')));
+      expect(state.error, isNot(contains('DioException')));
     });
 
     test('重试：invalidate 后再次请求远端，调用计数递增', () async {
@@ -164,7 +167,9 @@ void main() {
       final failRes = await fail.read(searchRemoteProvider('ruff').future);
       expect(failRes.isRemote, false);
       expect(failRes.repos, contains(predicate<Repo>((r) => r.id == 'ruff')));
-      expect(failRes.error, contains('offline'));
+      expect(failRes.error, isNotNull);
+      expect(failRes.error, isNot(contains('offline')));
+      expect(failRes.error, isNot(contains('Exception')));
     });
 
     test('远端返回空列表：回退本地种子匹配', () async {

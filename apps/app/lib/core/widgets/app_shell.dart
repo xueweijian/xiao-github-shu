@@ -5,10 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme/tokens.dart';
 
 // 预计算常量：避免 build 内 withValues(alpha:) 每次新建 Color / Border。
-// surface #FFFFFF @0.92 → 0xEBFFFFFF；白边 @0.80 → 0xCCFFFFFF。
-const Color _kSurfaceSoft = Color(0xEBFFFFFF);
-const Color _kWhite80 = Color(0xCCFFFFFF);
-const Border _kCardBorder = Border.fromBorderSide(BorderSide(color: _kWhite80));
+// Round-8 iOS 26：内容层零玻璃 —— 纯白底 + 0.5px 发丝线，不再用厚白半透明叠层。
+const Color _kCardSurface = Color(0xFFFFFFFF);
+const Border _kCardBorder = Border.fromBorderSide(BorderSide(color: AppColors.hairline, width: 0.5));
 const List<Color> _kButtonDefaultColors = [Color(0xFF2A2D34), Color(0xFF111318)];
 const LinearGradient _kButtonDefaultGradient = LinearGradient(colors: _kButtonDefaultColors);
 
@@ -32,7 +31,7 @@ class GlassCard extends StatelessWidget {
   final bool shadow;
   final Clip clipBehavior;
   @override Widget build(BuildContext context) {
-    final box = Container(margin: margin, padding: padding, decoration: BoxDecoration(color: color ?? _kSurfaceSoft, borderRadius: BorderRadius.circular(radius), border: border ?? _kCardBorder, boxShadow: shadow ? AppShadows.card : null), child: child);
+    final box = Container(margin: margin, padding: padding, decoration: BoxDecoration(color: color ?? _kCardSurface, borderRadius: BorderRadius.circular(radius), border: border ?? _kCardBorder, boxShadow: shadow ? AppShadows.hairline : null), child: child);
     if (onTap == null) return box;
     return ClipRRect(borderRadius: BorderRadius.circular(radius), clipBehavior: clipBehavior, child: Material(color: Colors.transparent, child: InkWell(onTap: onTap, child: box)));
   }
@@ -56,7 +55,7 @@ class Pill extends StatelessWidget {
     final chip = Container(
       constraints: const BoxConstraints(minHeight: 28),
       padding: padding,
-      decoration: BoxDecoration(color: colors != null ? null : (selected ? AppColors.ink : AppColors.surface), gradient: colors == null ? null : LinearGradient(colors: colors!), borderRadius: BorderRadius.circular(AppRadius.pill), border: border && !selected && colors == null ? Border.all(color: AppColors.line) : null, boxShadow: selected || colors != null ? AppShadows.soft : null),
+      decoration: BoxDecoration(color: colors != null ? null : (selected ? AppColors.ink : AppColors.surface), gradient: colors == null ? null : LinearGradient(colors: colors!), borderRadius: BorderRadius.circular(AppRadius.pill), border: border && !selected && colors == null ? Border.all(color: AppColors.hairline, width: 0.5) : null),
       child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
         if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 13, height: 1)), const SizedBox(width: 4)],
         if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 4)],
@@ -90,15 +89,17 @@ class TagPill extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     final (bg, fg) = _tones[tone]!;
-    // 直接以 Text 作为 Container 子节点（可被父约束压缩/换行）；
-    // 早前用 Row 包一层 SizedBox(height:16) 会让文字不可收缩，窄卡片（宽度 88）下溢出 10px（属性测试抓到）。
-    // minHeight 24 + 居中已足以避免胶囊里 CJK 字形被纵向裁切。
+    // 根因（Round-8）：早前 Container 带 `alignment: Alignment.center`，在 Wrap 给的
+    // 松约束（maxWidth = 整行宽）下会撑满整行宽度再居中 → 每个标签独占一行竖排。
+    // 修法：去掉 alignment，用 Row(min) 作为子节点把宽度收缩到内容宽度；minHeight 24
+    // 仅保证纵向不裁切，Row 交叉居中替代 alignment 的纵向居中。
     final tag = Container(
       constraints: const BoxConstraints(minHeight: 24),
-      alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-      child: Text(label, style: appText(size: fontSize, weight: FontWeight.w600, color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Flexible(child: Text(label, style: appText(size: fontSize, weight: FontWeight.w600, color: fg), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ]),
     );
     return onTap == null ? tag : GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: tag);
   }
@@ -159,7 +160,7 @@ class StarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: dark ? AppColors.overlay : AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.pill)), child: Row(mainAxisSize: MainAxisSize.min, children: [
     Icon(Icons.star_rounded, size: 12, color: dark ? Colors.white : AppColors.amber), const SizedBox(width: 3),
-    Text(text, style: appText(size: 11, weight: FontWeight.w700, color: dark ? Colors.white : AppColors.ink)), ]));
+    Text(text, style: AppTextStyles.num.copyWith(fontSize: 11, color: dark ? Colors.white : AppColors.ink)), ]));
 }
 
 /// 圆形图标按钮。

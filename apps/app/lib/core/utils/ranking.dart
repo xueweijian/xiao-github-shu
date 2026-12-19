@@ -42,9 +42,10 @@ double starVelocity(List<StarSnapshot> snapshots, int days, {DateTime? today}) {
 List<RankedRepo> buildRanking(List<Repo> repos, HotRange range, {DateTime? today, int limit = 30}) {
   final now = today ?? DateTime.utc(2026, 12, 17);
   final entries = repos.map((repo) {
+    // 区间涨星 delta 一律取快照真实差分；总榜的总星在 Star 字段单独展示，不再把总星当成涨星。
     final int delta;
     switch (range) {
-      case HotRange.total: delta = latestSnapshot(repo.snapshots)?.stars ?? repo.stats.stars;
+      case HotRange.total: delta = starDelta(repo.snapshots, 1, today: now);
       case HotRange.day1: delta = starDelta(repo.snapshots, 1, today: now);
       case HotRange.day3: delta = starDelta(repo.snapshots, 3, today: now);
       case HotRange.day7: case HotRange.darkHorse: case HotRange.arena: delta = starDelta(repo.snapshots, 7, today: now);
@@ -58,6 +59,11 @@ List<RankedRepo> buildRanking(List<Repo> repos, HotRange range, {DateTime? today
       final va = a.delta / (a.repo.stats.stars < 1 ? 1 : a.repo.stats.stars);
       final vb = b.delta / (b.repo.stats.stars < 1 ? 1 : b.repo.stats.stars);
       return vb.compareTo(va);
+    }
+    // 总榜按总星降序；其余区间按 delta 降序，同 delta 再按总星降序。
+    if (range == HotRange.total) {
+      final cmp = b.repo.stats.stars.compareTo(a.repo.stats.stars);
+      return cmp != 0 ? cmp : b.delta.compareTo(a.delta);
     }
     final cmp = b.delta.compareTo(a.delta);
     return cmp != 0 ? cmp : b.repo.stats.stars.compareTo(a.repo.stats.stars);

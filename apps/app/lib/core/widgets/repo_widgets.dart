@@ -7,14 +7,17 @@ import '../models/models.dart';
 import '../utils/format.dart';
 import 'app_shell.dart';
 
-/// 渐变封面：无图项目用渐变色 + emoji 生成海报（离线可复现）。
+/// 渐变兜底封面：无网图 / 图加载失败时使用。渐变 + 语言色角标 + owner 首字母 / emoji；
+/// 分类标签不再压在封面上，由卡片标题行下方单独承载。
 class CoverArt extends StatelessWidget {
-  const CoverArt({super.key, required this.repo, this.radius = 18, this.emoji, this.badge, this.height});
+  const CoverArt({super.key, required this.repo, this.radius = 18, this.emoji, this.badge, this.width, this.height, this.showLanguageBadge = true});
   final Repo repo;
   final double radius;
   final String? emoji;
   final Widget? badge;
+  final double? width;
   final double? height;
+  final bool showLanguageBadge;
   static const Map<String, String> _glyphs = {
     'mochidiffusion': '🐱', 'openmtp': '🔄', 'magic-wormhole': '🪱', 'ruff': '🐍', 'awesome': '😎', 'public-apis': '🔌',
     'freecodecamp': '🎓', 'immich': '🖼️', 'open-webui': '💬', 'comfyui': '🧩', 'syncthing': '🔄', 'excalidraw': '✏️',
@@ -22,17 +25,98 @@ class CoverArt extends StatelessWidget {
   // 白色圆点 @0.16 → 0x29FFFFFF；@0.12 → 0x1FFFFFFF，避免 build 内 withValues 分配。
   static const _dotBig = DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0x29FFFFFF)), child: SizedBox(width: 110, height: 110));
   static const _dotSmall = DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0x1FFFFFFF)), child: SizedBox(width: 90, height: 90));
+
   @override Widget build(BuildContext context) {
-    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: Container(height: height, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: AppColors.covers[repo.coverIndex % AppColors.covers.length])), child: Stack(fit: height == null ? StackFit.expand : StackFit.passthrough, children: [
-      Positioned(right: -24, top: -24, child: _dotBig), Positioned(left: -18, bottom: -30, child: _dotSmall),
-      Center(child: Text(emoji ?? _glyphs[repo.id] ?? '📦', style: const TextStyle(fontSize: 44))), Positioned(left: 10, bottom: 8, child: TagPill(label: repo.category.label, fontSize: 10)),
-      if (badge != null) Positioned(right: 8, top: 8, child: badge!), ])));
+    final colors = AppColors.covers[repo.coverIndex % AppColors.covers.length];
+    final glyph = emoji ?? _glyphs[repo.id] ?? '📦';
+    final initial = repo.owner.isEmpty ? '?' : repo.owner.characters.first.toUpperCase();
+    final small = height != null && height! < 56;
+    final glyphSize = small ? 22.0 : 28.0;
+    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: SizedBox(
+      width: width,
+      height: height,
+      child: Container(
+      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors), boxShadow: AppShadows.soft),
+      child: Stack(fit: height == null && width == null ? StackFit.expand : StackFit.passthrough, children: [
+        Positioned(right: -24, top: -24, child: _dotBig),
+        Positioned(left: -18, bottom: -30, child: _dotSmall),
+        Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(glyph, style: TextStyle(fontSize: glyphSize, height: 1.0)),
+          if (!small) ...[const SizedBox(height: 2), Text(initial, style: appText(size: 11, weight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.85)))],
+        ])),
+        if (showLanguageBadge && (repo.language ?? '').isNotEmpty)
+          Positioned(left: 10, top: 8, child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.languageColor(repo.language), shape: BoxShape.circle)),
+            const SizedBox(width: 4),
+            Text(repo.language!, style: appText(size: 10, weight: FontWeight.w600, color: Colors.white)),
+          ])),
+        if (badge != null) Positioned(right: 8, top: 8, child: badge!),
+      ]),
+      ),
+    ));
   }
 }
 
-String _aiLine(Repo r) => r.summaryZh.startsWith('AI说人话') ? r.summaryZh : 'AI说人话：${r.summaryZh}';
+/// 封面：优先加载 GitHub OpenGraph 预览图；加载中 / 失败回退 [CoverArt] 兜底卡片。
+/// 注意：[Image.network] 的 errorBuilder / loadingBuilder 只构建占位 widget，不在这里发真实请求。
+class RepoCover extends StatelessWidget {
+  const RepoCover({super.key, required this.repo, this.radius = 18, this.width, this.height, this.badge, this.emoji});
+  final Repo repo;
+  final double radius;
+  final double? width;
+  final double? height;
+  final Widget? badge;
+  final String? emoji;
 
-/// 双列瀑布流卡片（封面 → 标题 → AI说人话 → 标签 → 水军鉴定 + 点赞）。
+  /// GitHub OpenGraph 预览图地址（owner/name 为 slug，无需编码）。
+  static String ogImageUrl(Repo repo) => 'https://opengraph.githubassets.com/1/${repo.owner}/${repo.name}';
+
+  @override Widget build(BuildContext context) {
+    final fallback = CoverArt(repo: repo, radius: radius, width: width, height: height, emoji: emoji, badge: badge);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: Image.network(
+          ogImageUrl(repo),
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          loadingBuilder: (context, child, progress) => progress == null ? child : fallback,
+          errorBuilder: (context, error, stackTrace) => fallback,
+        ),
+      ),
+    );
+  }
+}
+
+/// 仓库真实 Logo：优先 GitHub owner 头像；加载失败 / 无网时回退字母头像，不抛异常。
+class RepoLogo extends StatelessWidget {
+  const RepoLogo({super.key, required this.repo, this.size = 40, this.radius = 10});
+  final Repo repo;
+  final double size;
+  final double radius;
+
+  @override Widget build(BuildContext context) {
+    final fallback = AppAvatar(text: repo.owner.isEmpty ? '?' : repo.owner, colorIndex: repo.coverIndex, size: size, square: true);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Image.network(
+          'https://github.com/${repo.owner}.png?size=80',
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (context, error, stackTrace) => fallback,
+        ),
+      ),
+    );
+  }
+}
+
+/// 双列瀑布流卡片（Round-8 压成 3 层）：封面 4:3 → 标题 2 行 → 语言点 + 简名 + Star。
+/// [likes] / [tagline] / [showGenuine] 签名保留兼容，不再渲染点赞行 / 摘要 / 标签 / 水军鉴定。
 class RepoCard extends StatelessWidget {
   const RepoCard({super.key, required this.repo, this.onTap, this.likes, this.tagline, this.showGenuine = true});
   final Repo repo;
@@ -40,11 +124,16 @@ class RepoCard extends StatelessWidget {
   final int? likes;
   final String? tagline;
   final bool showGenuine;
-  static final _likesStyle = AppTextStyles.tiny.copyWith(color: AppColors.inkSecondary);
+
+  /// 卡片标题：去掉「仓库名 - 」前缀（简名已在底栏单独一行），只留一句话价值，避免两行内被截断。
+  String _cardTitle(String? tagline) {
+    final raw = tagline ?? repo.titleZh;
+    final prefix = '${repo.name} - ';
+    return raw.startsWith(prefix) ? raw.substring(prefix.length) : raw;
+  }
+
   @override
   Widget build(BuildContext context) {
-    // 注：曾试包 RepaintBoundary，28 屏基准下图层数 +22~38、element +19，
-    // 而 flutter_tester 无 GPU，测不出重绘隔离收益，故撤回；真机 raster 指标达标后再评估（见 06 文档）。
     return Semantics(
       button: true,
       label: '${repo.titleZh}，${repo.fullName}',
@@ -52,24 +141,25 @@ class RepoCard extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: GlassCard(
-          padding: const EdgeInsets.all(10),
-          radius: AppRadius.xl,
+          padding: const EdgeInsets.all(8),
+          radius: 20,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(aspectRatio: 1.12, child: CoverArt(repo: repo, badge: StarBadge(text: formatCount(repo.stats.stars)))),
-              const SizedBox(height: 10),
-              Text(tagline ?? repo.titleZh, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.title),
-              const SizedBox(height: 4),
-              Text(_aiLine(repo), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.small),
+              AspectRatio(aspectRatio: 4 / 3, child: RepoCover(repo: repo, radius: 12)),
               const SizedBox(height: 8),
-              Wrap(spacing: 4, runSpacing: 4, children: [for (final t in repo.tags.take(3)) TagPill(label: formatTag(t), fontSize: 10)]),
-              const SizedBox(height: 8),
+              Text(_cardTitle(tagline), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.title),
+              const SizedBox(height: 6),
               Row(children: [
-                if (showGenuine) Expanded(child: Align(alignment: Alignment.centerLeft, child: TagPill(label: '水军鉴定 ${repo.genuine}%真', tone: repo.genuine >= 95 ? TagTone.success : TagTone.brand, fontSize: 10))) else const Spacer(),
-                const Icon(Icons.favorite_rounded, size: 13, color: AppColors.brand),
-                const SizedBox(width: 3),
-                Text(formatCount(likes ?? repo.likes), style: _likesStyle),
+                Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.languageColor(repo.language), shape: BoxShape.circle)),
+                const SizedBox(width: 4),
+                Expanded(child: Text(repo.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.small)),
+                const SizedBox(width: 4),
+                Flexible(child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.star_rounded, size: 12, color: AppColors.inkTertiary),
+                  const SizedBox(width: 2),
+                  Flexible(child: Text(formatCompactNumber(repo.stats.stars), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.num.copyWith(fontSize: 10, color: AppColors.inkSecondary))),
+                ])),
               ]),
             ],
           ),
@@ -79,42 +169,56 @@ class RepoCard extends StatelessWidget {
   }
 }
 
-/// 热榜行卡片（排名 + 封面 + 作者/仓库 + AI说人话 + 标签 + 右侧 Star 与今日涨星）。
+/// 热榜高密度一行榜单（Round-8）：排名 + 真实 Logo + 名称/一句话价值 + 右侧涨星胶囊与 Star。
+/// [deltaPrefix] 为区间涨星前缀（如「今日」「3天」「7天」）；传 null 表示总榜，不展示涨星。
 class RepoRankTile extends StatelessWidget {
-  const RepoRankTile({super.key, required this.ranked, this.onTap, this.showDelta = true});
+  const RepoRankTile({super.key, required this.ranked, this.onTap, this.showDelta = true, this.deltaPrefix});
   final RankedRepo ranked;
   final VoidCallback? onTap;
   final bool showDelta;
-  static final _ownerStyle = AppTextStyles.tiny.copyWith(color: AppColors.inkSecondary);
+  final String? deltaPrefix;
+
+  String _valueLine(Repo repo) {
+    final prefix = '${repo.name} - ';
+    return repo.titleZh.startsWith(prefix) ? repo.titleZh.substring(prefix.length) : repo.titleZh;
+  }
+
   @override Widget build(BuildContext context) {
     final repo = ranked.repo;
+    final showDeltaNow = showDelta && ranked.delta > 0 && deltaPrefix != null;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        radius: AppRadius.xl,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        radius: 18,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(width: 22, child: Text('${ranked.rank}', style: appText(size: 18, weight: FontWeight.w800, color: ranked.rank <= 3 ? AppColors.brand : AppColors.inkTertiary))),
-            CoverArt(repo: repo, radius: 12, height: 48),
+            SizedBox(width: 22, child: Text('${ranked.rank}', style: appText(size: 16, weight: FontWeight.w800, color: ranked.rank <= 3 ? AppColors.brand : AppColors.inkTertiary))),
             const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(repo.owner, style: _ownerStyle),
+            RepoLogo(repo: repo, size: 40, radius: 10),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(repo.name, style: AppTextStyles.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-              const SizedBox(height: 4),
-              Text(_aiLine(repo), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.small),
-              const SizedBox(height: 6),
-              Wrap(spacing: 4, runSpacing: 4, children: [
-                if (repo.genuine >= 95) const TagPill(label: '100%纯血开源', tone: TagTone.success, fontSize: 10),
-                for (final t in repo.tags.take(2)) TagPill(label: formatTag(t), fontSize: 10),
-              ]),
+              const SizedBox(height: 2),
+              Text(_valueLine(repo), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.small),
             ])),
             const SizedBox(width: 8),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.star_rounded, size: 14, color: AppColors.ink), const SizedBox(width: 2), Text(formatCount(repo.stats.stars), style: appText(size: 13, weight: FontWeight.w800))]),
-              if (showDelta) ...[const SizedBox(height: 2), Text(ranked.delta > 0 ? '今日${formatDelta(ranked.delta)}' : formatDelta(ranked.delta), style: appText(size: 11, weight: FontWeight.w600, color: AppColors.brand))],
+            Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+              if (showDeltaNow) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Text('$deltaPrefix${formatDelta(ranked.delta)}', style: AppTextStyles.num.copyWith(fontSize: 11, color: AppColors.brand)),
+                ),
+                const SizedBox(height: 4),
+              ],
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star_rounded, size: 12, color: AppColors.inkTertiary),
+                const SizedBox(width: 2),
+                Text(formatCompactNumber(repo.stats.stars), style: AppTextStyles.num.copyWith(fontSize: 11, color: AppColors.inkSecondary)),
+              ]),
             ]),
           ],
         ),
@@ -176,5 +280,5 @@ class StatBlock extends StatelessWidget {
   final String value, label;
   final Color? color;
   @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [Text(value, style: appText(size: 18, weight: FontWeight.w800, color: color ?? AppColors.ink)), const SizedBox(height: 2), Text(label, style: AppTextStyles.tiny)]);
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [Text(value, style: AppTextStyles.num.copyWith(fontSize: 18, color: color ?? AppColors.ink)), const SizedBox(height: 2), Text(label, style: AppTextStyles.tiny)]);
 }

@@ -69,7 +69,7 @@ class _StarGardenScreenState extends ConsumerState<StarGardenScreen> {
       Expanded(child: starred.isEmpty
         ? Column(children: [ Expanded(child: EmptyState(emoji: '🌱', title: '还没有 Star 仓库', description: 'Star 过的仓库会自动归类到这里',
               action: PrimaryButton(label: '去发现页逛逛', expand: false, onTap: () => context.go('/discover')))), const _Examples(), ])
-        : ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xxl), children: [
+        : ListView(padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.paddingOf(context).bottom + 96), children: [
             Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
               for (final f in _Folder.values) SizedBox(width: (MediaQuery.sizeOf(context).width - AppSpacing.page * 2 - AppSpacing.sm) / 2,
                 child: _FolderCard(meta: _folderMeta[f]!, count: counts[f]!, selected: _folder == f, onTap: () => setState(() => _folder = _folder == f ? null : f))),
@@ -105,10 +105,10 @@ class _RepoRow extends StatelessWidget {
   @override Widget build(BuildContext context) => GlassCard(margin: const EdgeInsets.only(bottom: AppSpacing.sm), child: col([
     row([ et(repo.name, AppTextStyles.title, max: 1),
       row([const Icon(Icons.star_rounded, size: 13, color: AppColors.amber), hgap(3), t(formatCount(repo.stats.stars), AppTextStyles.tiny)]),
-      hgap(AppSpacing.sm), t(formatRelativeTime(repo.updatedAt), AppTextStyles.tiny), ]),
-    vgap(2), t(repo.titleZh, AppTextStyles.tiny, max: 1),
+      hgap(AppSpacing.sm), Flexible(child: t(formatRelativeTime(repo.updatedAt), AppTextStyles.tiny)) ]),
+    vgap(2), t(repo.titleZh, AppTextStyles.tiny, max: 2),
     vgap(AppSpacing.xs),
-    for (final tag in repo.tags.take(2)) Padding(padding: const EdgeInsets.only(top: 2), child: row([Text('·', style: AppTextStyles.bodyStrong), hgap(AppSpacing.xs), t(tag, AppTextStyles.tiny)])),
+    tagWrap(repo.tags.take(2).toList(), fontSize: 10),
     vgap(AppSpacing.sm),
     row([const Spacer(), Semantics(button: true, label: '改归类', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTag,
         child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: AppColors.surfaceMuted, borderRadius: BorderRadius.circular(AppRadius.pill)),

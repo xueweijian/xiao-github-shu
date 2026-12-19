@@ -35,7 +35,9 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
     final unread = ref.watch(unreadMessageCountProvider);
     final list = _filter == null ? messages : messages.where((m) => m.kind == _filter).toList();
     final others = messages.where((m) => m.unread && (m.kind == MessageKind.follow || m.kind == MessageKind.system)).length;
-    return SubPage( title: '消息中心', scroll: true, trailing: GestureDetector( behavior: HitTestBehavior.opaque,
+    return SubPage( title: '消息中心', scroll: true,
+        padding: EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96),
+        trailing: GestureDetector( behavior: HitTestBehavior.opaque,
         onTap: () { for (final m in messages) { if (m.unread) ref.read(appStateProvider.notifier).markMessageRead(m.id); } },
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text('全部已读', style: AppTextStyles.label)), ), body: col([
         row([_stat('⭐', '新星', _unread(MessageKind.star, messages)), hgap(AppSpacing.sm), _stat('🛠', 'PR', _unread(MessageKind.pr, messages)), hgap(AppSpacing.sm), _stat('🚀', '发版', _unread(MessageKind.release, messages)), hgap(AppSpacing.sm), _stat('👤', '其他', others)]),

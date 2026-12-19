@@ -14,7 +14,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'photoshop');
     await tester.pump();
 
-    expect(find.textContaining('syncthing'), findsOneWidget);
+    // 卡片同时展示中文标题与仓库名，二者均含关键词
+    expect(find.textContaining('syncthing'), findsWidgets);
+    expect(find.text('旧手机改造成家庭监控的同步底座'), findsOneWidget);
     expect(find.textContaining('Notion'), findsNothing);
   });
 
@@ -24,7 +26,8 @@ void main() {
     await tester.tap(find.text('Photoshop'));
     await tester.pump();
 
-    expect(find.textContaining('syncthing'), findsOneWidget);
+    expect(find.textContaining('syncthing'), findsWidgets);
+    expect(find.text('旧手机改造成家庭监控的同步底座'), findsOneWidget);
     expect(find.textContaining('Notion'), findsNothing);
   });
 }

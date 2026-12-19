@@ -1,26 +1,79 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/tokens.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_state.dart';
 import '../../../core/providers/catalog.dart';
 import '../../../core/utils/format.dart';
-import '../../../core/utils/ranking.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/repo_widgets.dart';
 import '../../../core/widgets/ui.dart';
 
-// 项目详情：封面 + AI 说人话 + 徽章 + 指标 + 入口 + 底栏互动。
+// 项目详情：封面 + AI 说人话 + 指标 + 入口 + 底栏互动。
 class RepoDetailScreen extends ConsumerWidget {
   const RepoDetailScreen({super.key, required this.repoId});
   final String repoId;
 
   void _share(BuildContext context, Repo repo) {
     final text = '「${repo.titleZh}」${repo.fullName}\n${repo.summaryZh}';
-    try { SharePlus.instance.share(ShareParams(text: text)); } catch (_) { toast(context, '分享面板暂不可用'); }
+    try {
+      SharePlus.instance.share(ShareParams(text: text, subject: repo.name));
+    } catch (_) {
+      // 分享面板不可用时回退到复制文案，避免静默失败。
+      Clipboard.setData(ClipboardData(text: text));
+      if (context.mounted) toast(context, '已复制分享文案');
+    }
+  }
+
+  Future<void> _openExternal(BuildContext context, String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null) {
+      if (context.mounted) toast(context, '无法打开外部链接');
+      return;
+    }
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) toast(context, '无法打开外部链接');
+  }
+
+  void _openMore(BuildContext context, Repo repo) {
+    final cloneCmd = 'git clone https://github.com/${repo.fullName}.git';
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: col([
+          _MoreRow(
+            icon: Icons.open_in_new_rounded,
+            label: '在 GitHub 打开',
+            onTap: () {
+              Navigator.pop(sheetCtx);
+              _openExternal(context, 'https://github.com/${repo.fullName}');
+            },
+          ),
+          _MoreRow(
+            icon: Icons.copy_rounded,
+            label: '复制安装命令',
+            onTap: () {
+              Clipboard.setData(ClipboardData(text: cloneCmd));
+              Navigator.pop(sheetCtx);
+              if (context.mounted) toast(context, '已复制安装命令');
+            },
+          ),
+          _MoreRow(
+            icon: Icons.tag_rounded,
+            label: '查看官方 Release',
+            onTap: () {
+              Navigator.pop(sheetCtx);
+              _openExternal(context, 'https://github.com/${repo.fullName}/releases');
+            },
+          ),
+        ], align: CrossAxisAlignment.start),
+      ),
+    );
   }
 
   List<String> _tips(Repo repo) {
@@ -54,49 +107,121 @@ class RepoDetailScreen extends ConsumerWidget {
     final starred = state.starredIds.contains(repo.id);
     final saved = state.savedIds.contains(repo.id);
     final following = state.followedAuthors.contains(repo.author.login);
-    final todayDelta = starDelta(repo.snapshots, 1);
+    final logged = state.isLoggedIn;
     final canDemo = repo.quickTry || repo.demoUrl != null;
+
+    void requireLogin(String msg) {
+      if (!logged) {
+        toast(context, msg);
+        context.push('/settings');
+      }
+    }
+
+    void onStar() {
+      if (!logged) { requireLogin('登录后可 Star 项目'); return; }
+      ref.read(appStateProvider.notifier).toggleStar(repo.id);
+    }
+
+    void onFollow() {
+      if (!logged) { requireLogin('登录后可关注作者'); return; }
+      ref.read(appStateProvider.notifier).toggleFollowAuthor(repo.author.login);
+    }
+
     final entries = [ ('🤖', 'AI 伴读源码', '逐段解释代码，标出坑点', '/repo/${repo.id}/code'), ('📦', '傻瓜式下载 / 部署', '按你的设备挑唯一正确的安装包', '/repo/${repo.id}/download'),
       ('🩺', '项目体检', '存活率、协议风险、维护活跃度', '/repo/${repo.id}/health'), ('💬', '源码 · 笔记 · 讨论', '源码入口、私密笔记与社区讨论', '/repo/${repo.id}/source'), ];
 
+    final title = _splitTitle(repo.titleZh);
+
     return Scaffold( body: GradientBackground(child: SafeArea(child: Column(children: [ AppTopBar(title: repo.name, trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           RoundIconButton(icon: Icons.ios_share_rounded, label: '分享', onTap: () => _share(context, repo)), hgap(),
-          RoundIconButton(icon: Icons.more_horiz_rounded, label: '更多', onTap: () => toast(context, '更多操作（演示）')), ])), Expanded(child: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xl), children: [
-            CoverArt(repo: repo, height: 200, badge: StarBadge(text: formatCount(repo.stats.stars))), vgap(AppSpacing.sm),
-            Center(child: _CoverDots()), vgap(AppSpacing.lg), t(repo.titleZh, AppTextStyles.h1, max: 2), vgap(AppSpacing.xs),
+          RoundIconButton(icon: Icons.more_horiz_rounded, label: '更多', onTap: () => _openMore(context, repo)), ])), Expanded(child: ListView(
+          padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.paddingOf(context).bottom + 96), children: [
+            CoverArt(repo: repo, height: 200, badge: StarBadge(text: formatCount(repo.stats.stars))), vgap(AppSpacing.lg),
+            t(title.main, AppTextStyles.h1, max: 1),
+            if (title.sub.isNotEmpty) t(title.sub, AppTextStyles.body, max: null),
+            vgap(AppSpacing.xs),
             t(repo.fullName, AppTextStyles.small), vgap(AppSpacing.md), AuthorRow(author: repo.author, subtitle: '${repo.author.followers} 位关注者', avatarSize: 36,
-              trailing: Pill(label: following ? '已关注' : '关注', selected: following, onTap: () => ref.read(appStateProvider.notifier).toggleFollowAuthor(repo.author.login))), vgap(AppSpacing.md),
+              trailing: Pill(label: following ? '已关注' : '关注', selected: following, onTap: onFollow)), vgap(AppSpacing.md),
             _DetailSourceRow(isRemote: detail.isRemote, error: detail.error, onRetry: () => ref.invalidate(repoDetailRemoteProvider(repoId))), vgap(AppSpacing.md),
             card([row([Text('💡', style: AppTextStyles.h3), hgap(AppSpacing.xs), et('AI 帮你说人话（TL;DR）', AppTextStyles.h3)]), vgap(), t(repo.summaryZh, AppTextStyles.body, max: 6)]), vgap(AppSpacing.md),
-            Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [ DeployBadge(level: repo.deployLevel), HealthBadge(level: repo.health),
-              TagPill(label: '水军鉴定：${repo.genuine}% 真·自来水', tone: repo.genuine >= 95 ? TagTone.success : TagTone.brand), ]), vgap(AppSpacing.md), row([
-              Expanded(child: _CtaButton(icon: Icons.star_rounded, label: '${starred ? '★ 已 Star' : '★ Star'} · ${formatCount(repo.stats.stars)}',
-                onTap: () => ref.read(appStateProvider.notifier).toggleStar(repo.id))), if (canDemo) ...[hgap(), Expanded(child: _CtaButton(emoji: '⚡', label: '一键体验 Demo', border: true,
-                onTap: () => toast(context, 'Demo 已启动（演示环境）')))], ]), vgap(AppSpacing.md), card([ LanguageBar(languages: repo.languages), vgap(),
+            _MetricGrid(repo: repo), vgap(AppSpacing.md),
+            row([
+              Expanded(child: _CtaButton(icon: Icons.star_rounded, label: '${starred ? '★ 已 Star' : '★ Star'} · ${formatCount(repo.stats.stars)}', onTap: onStar)),
+              if (canDemo) ...[hgap(), Expanded(child: _CtaButton(emoji: repo.demoUrl != null ? '⚡' : '🔗', label: repo.demoUrl != null ? '一键体验 Demo' : '打开 GitHub 仓库', border: true,
+                onTap: () => _openExternal(context, repo.demoUrl ?? 'https://github.com/${repo.fullName}')))], ]), vgap(AppSpacing.md), card([ LanguageBar(languages: repo.languages), vgap(),
               Wrap(spacing: AppSpacing.md, runSpacing: AppSpacing.xs, children: [ for (final slice in repo.languages) row([
                   Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.languageColor(slice.language), shape: BoxShape.circle)), hgap(AppSpacing.xs),
                   Text('${slice.language} ${slice.percent.toStringAsFixed(0)}%', style: AppTextStyles.tiny), ]), ]), vgap(),
               t(repo.license == null ? '未声明开源协议' : '协议：${repo.license}', AppTextStyles.tiny), ]), vgap(AppSpacing.md), Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-              for (final tag in repo.tags) TagPill(label: formatTag(tag), onTap: () => context.push('/search?q=${Uri.encodeComponent(tag)}')), ]), vgap(AppSpacing.md), card([row([
-              StatBlock(value: formatCount(repo.stats.stars), label: 'Star'), StatBlock(value: formatCount(repo.stats.forks), label: 'Forks'),
-              StatBlock(value: formatCount(repo.stats.contributors), label: '贡献者'), StatBlock(value: formatCount(todayDelta), label: '今日涨星', color: AppColors.brand),
-            ], main: MainAxisAlignment.spaceAround)]), vgap(AppSpacing.md), card([ row([Text('🛡️', style: AppTextStyles.h3), hgap(AppSpacing.xs), et('避坑宝典 / 快速自救指南', AppTextStyles.h3)]), vgap(),
+              for (final tag in repo.tags) TagPill(label: formatTag(tag), onTap: () => context.push('/search?q=${Uri.encodeComponent(tag)}')), ]), vgap(AppSpacing.md), card([ row([Text('🛡️', style: AppTextStyles.h3), hgap(AppSpacing.xs), et('避坑宝典 / 快速自救指南', AppTextStyles.h3)]), vgap(),
               for (final tip in _tips(repo))
                 Padding(padding: const EdgeInsets.only(bottom: AppSpacing.xs), child: row([Text('·', style: AppTextStyles.bodyStrong), hgap(AppSpacing.xs), et(tip, AppTextStyles.small)])), ]),
             vgap(AppSpacing.lg), for (final e in entries) ...[_EntryButton(emoji: e.$1, label: e.$2, subtitle: e.$3, onTap: () => context.push(e.$4)), vgap(AppSpacing.sm)], ], )), ]))),
       bottomNavigationBar: _DetailActionBar( repo: repo, liked: liked, starred: starred, saved: saved, onLike: () => ref.read(appStateProvider.notifier).toggleLike(repo.id),
-        onStar: () => ref.read(appStateProvider.notifier).toggleStar(repo.id), onSave: () => ref.read(appStateProvider.notifier).toggleSave(repo.id),
+        onStar: onStar, onSave: () => ref.read(appStateProvider.notifier).toggleSave(repo.id),
         onComment: () => context.push('/repo/${repo.id}/source'), onShare: () => _share(context, repo), ), );
+  }
+
+  ({String main, String sub}) _splitTitle(String titleZh) {
+    final idx = titleZh.indexOf(' - ');
+    if (idx < 0) return (main: titleZh, sub: '');
+    return (main: titleZh.substring(0, idx).trim(), sub: titleZh.substring(idx + 3).trim());
   }
 }
 
-/// 封面轮播圆点指示器（无真实多图时演示三页兜底）。
-class _CoverDots extends StatelessWidget {
-  const _CoverDots();
-  @override Widget build(BuildContext context) => Row(key: const ValueKey('cover-dots'), mainAxisSize: MainAxisSize.min, children: [
-    for (var i = 0; i < 3; i++) Container(margin: const EdgeInsets.symmetric(horizontal: 3), width: i == 0 ? 18 : 6, height: 6,
-      decoration: BoxDecoration(color: i == 0 ? AppColors.ink : AppColors.line, borderRadius: BorderRadius.circular(99))), ]);
+/// 2×2 哑光指标小卡：部署门槛 / 活跃度 / 开源协议 / 社区口碑。
+class _MetricGrid extends StatelessWidget {
+  const _MetricGrid({required this.repo});
+  final Repo repo;
+
+  @override Widget build(BuildContext context) => card([
+    Row(children: [
+      Expanded(child: _Metric(icon: Icons.door_front_door_rounded, label: '部署门槛', value: repo.deployLevel.label)),
+      Expanded(child: _Metric(icon: Icons.trending_up_rounded, label: '活跃度', value: repo.health.label)),
+    ]),
+    Row(children: [
+      Expanded(child: _Metric(icon: Icons.balance_rounded, label: '开源协议', value: repo.license ?? '未声明')),
+      Expanded(child: _Metric(icon: Icons.people_alt_rounded, label: '社区口碑', value: '${repo.genuine}% 真')),
+    ]),
+  ]);
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override Widget build(BuildContext context) {
+    final valueStyle = AppTextStyles.title.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    return Container(
+      margin: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line, width: 0.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: col([
+        Icon(icon, size: 16, color: AppColors.inkSecondary),
+        vgap(6),
+        t(label, AppTextStyles.tiny),
+        t(value, valueStyle, max: 1),
+      ], align: CrossAxisAlignment.start),
+    );
+  }
+}
+
+class _MoreRow extends StatelessWidget {
+  const _MoreRow({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override Widget build(BuildContext context) => Semantics(button: true, label: label, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap,
+    child: Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md), child: row([
+      Icon(icon, size: 20, color: AppColors.inkSecondary), hgap(AppSpacing.md), et(label, AppTextStyles.bodyStrong),
+    ]))));
 }
 
 /// 详情来源行：远端成功标「GitHub 实时」，兜底标「本地种子兜底」；兜底时附失败原因小字与重试按钮。
@@ -142,8 +267,9 @@ class _EntryButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override Widget build(BuildContext context) {
-    return Semantics(button: true, label: label, child: GlassCard(onTap: onTap, child: row([ Text(emoji, style: const TextStyle(fontSize: 22)), hgap(AppSpacing.md),
-      col([Text(label, style: AppTextStyles.bodyStrong), vgap(2), t(subtitle, AppTextStyles.tiny)]), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.inkTertiary), ])));
+    return Semantics(button: true, label: label, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap,
+      child: GlassCard(child: row([ Text(emoji, style: const TextStyle(fontSize: 22)), hgap(AppSpacing.md),
+      col([Text(label, style: AppTextStyles.bodyStrong), vgap(2), t(subtitle, AppTextStyles.tiny)]), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.inkTertiary), ]))));
   }
 }
 
@@ -162,7 +288,8 @@ class _DetailActionBar extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     final likes = repo.likes + (liked ? 1 : 0);
-    final items = [ (Icons.favorite_rounded, formatCount(likes), liked, AppColors.brand, onLike), (Icons.star_rounded, 'Star', starred, AppColors.amber, onStar),
+    final starLabel = starred ? '已 Star' : 'Star';
+    final items = [ (Icons.favorite_rounded, formatCount(likes), liked, AppColors.brand, onLike), (Icons.star_rounded, starLabel, starred, AppColors.amber, onStar),
       (Icons.bookmark_rounded, '收藏', saved, AppColors.info, onSave), (Icons.ios_share_rounded, '分享', false, AppColors.ink, onShare), ];
     return SafeArea(top: false, child: Container( padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.sm),
       decoration: BoxDecoration(color: AppColors.surface.withValues(alpha: 0.95), border: Border(top: BorderSide(color: AppColors.line))), child: row([

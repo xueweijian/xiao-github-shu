@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gituncle/core/providers/catalog.dart';
 import 'package:gituncle/features/repo/presentation/health_screen.dart';
 
 void main() {
@@ -24,5 +25,18 @@ void main() {
 
     expect(find.textContaining('同类对比'), findsOneWidget);
     expect(find.textContaining('68'), findsOneWidget);
+  });
+
+  testWidgets('体检页最后一条建议可滚动到可见区域，不被底部遮挡', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp(home: HealthScreen(repoId: 'mochidiffusion'))),
+    );
+    final container = ProviderScope.containerOf(tester.element(find.byType(HealthScreen)));
+    final report = container.read(healthReportProvider('mochidiffusion'));
+
+    await tester.scrollUntilVisible(find.text(report!.verdict), 200.0);
+    await tester.pump();
+
+    expect(find.text(report.verdict), findsOneWidget);
   });
 }

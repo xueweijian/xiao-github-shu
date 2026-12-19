@@ -46,7 +46,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   Expanded(child: _query.isEmpty ? _emptyView(context)
                   : results.isEmpty ? EmptyState( emoji: '🔍', title: '没搜到匹配的项目', description: '换个关键词，或去许愿池提个需求',
                           action: PrimaryButton(label: '去许愿池许愿', emoji: '🪙', expand: false, onTap: () => context.push('/wishlist')), ) : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.lg), itemCount: results.length, separatorBuilder: (_, _) => vgap(AppSpacing.sm),
+                          padding: EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), itemCount: results.length, separatorBuilder: (_, _) => vgap(AppSpacing.sm),
                           itemBuilder: (_, i) => _SearchRepoRow(repo: results[i], onTap: () => context.push('/repo/${results[i].id}')), ), ), ]), ), ]), ), ), );
   }
   Widget _field() => Container( height: 48, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -55,12 +55,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onSubmitted: _onChanged, textInputAction: TextInputAction.search,
               decoration: const InputDecoration(border: InputBorder.none, hintText: '搜项目、关键词、一句话需求…', hintStyle: TextStyle(color: AppColors.inkTertiary), isDense: true), ), ),
           if (_controller.text.isNotEmpty) GestureDetector(onTap: () { _controller.clear(); _onChanged(''); }, child: const Icon(Icons.close_rounded, size: 18, color: AppColors.inkTertiary)), ]), );
-  Widget _emptyView(BuildContext context) => SingleChildScrollView( padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, AppSpacing.lg), child: col([
+  Widget _emptyView(BuildContext context) => SingleChildScrollView( padding: EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), child: col([
           SectionHeader(title: '热搜标签', subtitle: '点选即可填入搜索框'), vgap(AppSpacing.sm),
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [for (final tag in _tags) Pill(label: tag, onTap: () => _fillTag(tag))]), vgap(AppSpacing.lg),
           SectionHeader(title: '社区求助广场', subtitle: '别人的需求，也许正好是你的拿手项目'), vgap(AppSpacing.sm), for (final h in _helps) ...[ card([
               row([Text(h.$1, style: const TextStyle(fontSize: 16)), hgap(6), et(h.$2, AppTextStyles.title)]), vgap(AppSpacing.sm), t(h.$3, AppTextStyles.small, max: 2), vgap(AppSpacing.sm),
-              row([Text('🔥 悬赏 ¥${h.$4}', style: AppTextStyles.tiny.copyWith(color: AppColors.brandDeep)), const Spacer(), Pill(label: '帮帮TA', emoji: '🤝', onTap: () => toast(context, '已接下求助（演示）'))]),
+              row([Text('🔥 悬赏 ¥${h.$4}', style: AppTextStyles.tiny.copyWith(color: AppColors.brandDeep)), const Spacer()]),
             ]), vgap(AppSpacing.sm), ], SectionHeader(title: '去逛逛', subtitle: '不知道搜什么？从合集和平替入手'), vgap(AppSpacing.sm), row([
             Expanded(child: GlassCard(onTap: () => context.push('/collections'), padding: const EdgeInsets.all(AppSpacing.md), child: col([Text('🗂️', style: const TextStyle(fontSize: 22)), vgap(6), t('Awesome 宝藏合集', AppTextStyles.title), vgap(4), t('精选清单，按主题归类', AppTextStyles.small)], align: CrossAxisAlignment.start))),
             hgap(AppSpacing.sm),
@@ -97,9 +97,9 @@ class _SearchRepoRow extends StatelessWidget {
   final VoidCallback onTap;
   @override Widget build(BuildContext context) {
     final summary = repo.summaryZh.startsWith('AI说人话') ? repo.summaryZh : 'AI说人话：${repo.summaryZh}';
-    return GlassCard( onTap: onTap, padding: const EdgeInsets.all(AppSpacing.md), child: row([ SizedBox(width: 64, child: CoverArt(repo: repo, radius: 10, height: 48)), hgap(AppSpacing.sm),
+    return GlassCard( onTap: onTap, padding: const EdgeInsets.all(AppSpacing.md), child: row([ SizedBox(width: 64, child: CoverArt(repo: repo, radius: 10, height: 72)), hgap(AppSpacing.sm),
         Expanded(child: col([ t(repo.name, AppTextStyles.title), vgap(2), t(summary, AppTextStyles.small, max: 2), vgap(6),
-          row([const Icon(Icons.star_rounded, size: 13, color: AppColors.ink), hgap(2), Text(formatCount(repo.stats.stars), style: AppTextStyles.tiny), hgap(AppSpacing.sm), TagPill(label: repo.category.label, fontSize: 10)]),
+          Wrap(spacing: 6, runSpacing: 6, children: [const Icon(Icons.star_rounded, size: 13, color: AppColors.ink), hgap(2), Text(formatCount(repo.stats.stars), style: AppTextStyles.tiny), hgap(AppSpacing.sm), TagPill(label: repo.category.label, fontSize: 10)]),
         ], align: CrossAxisAlignment.start)), ], align: CrossAxisAlignment.start), );
   }
 }

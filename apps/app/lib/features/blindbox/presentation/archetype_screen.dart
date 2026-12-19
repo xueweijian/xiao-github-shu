@@ -1,5 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
 import '../../../app/theme/tokens.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_state.dart';
@@ -30,19 +33,32 @@ class ArchetypeScreen extends ConsumerWidget {
     final archetype = ref.watch(archetypeProvider);
     final state = ref.watch(appStateProvider);
     final bars = _bars(archetype);
-    return SubPage( title: '极客成分名片', scroll: true, body: col([ Container( padding: const EdgeInsets.all(AppSpacing.lg),
+    return SubPage( title: '极客成分名片', scroll: true,
+      padding: EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96),
+      body: col([ Container( padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(gradient: LinearGradient(colors: AppColors.covers[5]), borderRadius: BorderRadius.circular(AppRadius.xxl), boxShadow: AppShadows.floating), child: col([
-            row([AppAvatar(text: state.userName, colorIndex: 2, size: 52), hgap(AppSpacing.md), fill(col([t(state.userName, AppTextStyles.title), t('@${state.userLogin}', AppTextStyles.small)]))]),
-            vgap(AppSpacing.md), t(archetype.title, AppTextStyles.h1, max: 2), vgap(4), t(archetype.subtitle, AppTextStyles.small), vgap(AppSpacing.md),
-            row([TagPill(label: '${archetype.matchedPercent}%', tone: TagTone.dark, fontSize: 11), hgap(AppSpacing.sm), fill(col([t('AI 炼丹师', AppTextStyles.small), vgap(4), ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: archetype.matchedPercent / 100, minHeight: 6, backgroundColor: Colors.white.withValues(alpha: 0.25), color: Colors.white))]))]),
-            vgap(AppSpacing.sm), t(archetype.matchedDesc, AppTextStyles.small), vgap(AppSpacing.md),
+            row([AppAvatar(text: state.userName, colorIndex: 2, size: 52), hgap(AppSpacing.md), fill(col([t(state.userName, AppTextStyles.title, max: 2), t('@${state.userLogin}', AppTextStyles.small, max: 2)]))]),
+            vgap(AppSpacing.md), t(archetype.title, AppTextStyles.h1, max: 2), vgap(4), t(archetype.subtitle, AppTextStyles.small, max: 2), vgap(AppSpacing.md),
+            row([TagPill(label: '${archetype.matchedPercent}%', tone: TagTone.dark, fontSize: 11), hgap(AppSpacing.sm), fill(col([t('成分匹配', AppTextStyles.small), vgap(4), ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(value: archetype.matchedPercent / 100, minHeight: 6, backgroundColor: Colors.white.withValues(alpha: 0.25), color: Colors.white))]))]),
+            vgap(AppSpacing.sm), t(archetype.matchedDesc, AppTextStyles.small, max: 2), vgap(AppSpacing.md),
             Wrap(spacing: 6, runSpacing: 6, children: [for (final tag in archetype.traits) TagPill(label: tag, tone: TagTone.dark, fontSize: 10)]), ]), ), vgap(AppSpacing.md),
-        GlassCard(child: row([StatBlock(value: '${archetype.stats['Star 收藏'] ?? 0}', label: 'Star 收藏'), StatBlock(value: '${state.followedAuthors.length}', label: '关注博主'), const StatBlock(value: '5', label: '连续打卡')], main: MainAxisAlignment.spaceAround)),
+        GlassCard(child: row([StatBlock(value: '${archetype.stats['Star 收藏'] ?? 0}', label: 'Star 收藏'), StatBlock(value: '${state.followedAuthors.length}', label: '关注博主'), StatBlock(value: '${archetype.stats['浏览仓库'] ?? 0}', label: '浏览仓库')], main: MainAxisAlignment.spaceAround)),
         vgap(AppSpacing.md),
         Container(key: const ValueKey('archetype-bars'), child: card([t('成分明细 · ${archetype.period}', AppTextStyles.title), vgap(AppSpacing.sm), for (final b in bars) _BarRow(label: b.$1, percent: b.$2)])),
         vgap(AppSpacing.md),
         GlassCard(child: row([CustomPaint(size: const Size(108, 108), painter: _QrPainter(_seedOf('${state.userLogin}/${archetype.title}'))), hgap(AppSpacing.md), fill(col([t('扫码测你的极客成分', AppTextStyles.title), vgap(2), t('小 github 叔 · GitUncle', AppTextStyles.small)]))])),
-        vgap(AppSpacing.lg), PrimaryButton(label: '生成分享图', icon: Icons.share_rounded, onTap: () => toast(context, '分享图已生成，快去分享吧')), ]), );
+        vgap(AppSpacing.lg), PrimaryButton(label: '分享成分名片', icon: Icons.share_rounded, onTap: () => _share(context, archetype)), ]), );
+  }
+
+  /// 分享名片文案；系统分享面板不可用时回退到剪贴板复制。
+  Future<void> _share(BuildContext context, ArchetypeCard archetype) async {
+    final text = '「${archetype.title}」${archetype.subtitle}\n${archetype.matchedDesc}';
+    try {
+      await SharePlus.instance.share(ShareParams(text: text));
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (context.mounted) toast(context, '分享面板不可用，已复制到剪贴板');
+    }
   }
 }
 

@@ -38,7 +38,7 @@ class _VisualizationsScreenState extends ConsumerState<VisualizationsScreen> {
     return Scaffold(body: GradientBackground(child: SafeArea(child: Column(children: [ const AppTopBar(title: '泛开源可视化'), SizedBox(height: 48, child: ListView.separated(
         scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page), itemCount: kinds.length, separatorBuilder: (_, _) => hgap(),
         itemBuilder: (context, i) => Pill(label: kinds[i].label, emoji: kinds[i].emoji, selected: selected == kinds[i], onTap: () => setState(() => _selected = kinds[i])), )),
-      Expanded(child: ListView( padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xl), children: [ if (list.isEmpty)
+      Expanded(child: ListView( padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), children: [ if (list.isEmpty)
             const GlassCard(child: EmptyState(emoji: '🧩', title: '暂无可视化作品', description: '这个分类下还没有 showcase。')), for (final showcase in list)
             _ShowcaseCard(showcase: showcase, onTap: () => context.push('/repo/${showcase.repo.id}'), child: switch (showcase.kind) {
               VisualizationKind.mcpConfig => _McpConfigBody(payload: showcase.payload),
@@ -55,9 +55,9 @@ class _ShowcaseCard extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     return Padding( padding: const EdgeInsets.only(bottom: AppSpacing.md), child: GlassCard(child: col([
-        row([Text(showcase.kind.emoji, style: AppTextStyles.h3), hgap(), et(showcase.headline, AppTextStyles.bodyStrong)]), vgap(), child, vgap(AppSpacing.md),
+        row([Text(showcase.kind.emoji, style: AppTextStyles.h3), hgap(), et(showcase.headline, AppTextStyles.bodyStrong, max: 2)]), vgap(), child, vgap(AppSpacing.md),
         GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: row([ AppAvatar(text: showcase.repo.author.avatarText, colorIndex: showcase.repo.author.colorIndex, size: 28), hgap(),
-          col([t(showcase.repo.titleZh, AppTextStyles.label), t(showcase.repo.fullName, AppTextStyles.tiny)]), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.inkTertiary), ])),
+          Expanded(child: col([t(showcase.repo.titleZh, AppTextStyles.label, max: 2), t(showcase.repo.fullName, AppTextStyles.tiny, max: 2)])), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.inkTertiary), ])),
       ])), );
   }
 }

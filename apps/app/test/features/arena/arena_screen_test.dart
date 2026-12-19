@@ -12,7 +12,7 @@ void main() {
     expect(find.text(battle.title), findsOneWidget);
     expect(find.text('VS'), findsWidgets);
 
-    final voteButton = find.text('投 ${battle.left.name} 站队');
+    final voteButton = find.text('投 ${battle.left.name}');
     expect(voteButton, findsOneWidget);
 
     await tester.ensureVisible(voteButton);
@@ -34,5 +34,17 @@ void main() {
 
     expect(find.text('我站左边，理由充分'), findsOneWidget);
     expect(find.textContaining('条观点'), findsWidgets);
+  });
+
+  testWidgets('首场 PK 展示种子评论，不出现写死模板套话', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ArenaScreen())));
+
+    final first = seedBattles.first;
+    for (final c in first.comments) {
+      expect(find.text(c.text), findsOneWidget, reason: '种子评论未渲染：${c.text}');
+    }
+
+    // 禁止写死模板文案「多端同步无感」
+    expect(find.textContaining('多端同步无感'), findsNothing);
   });
 }

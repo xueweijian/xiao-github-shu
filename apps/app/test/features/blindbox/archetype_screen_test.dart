@@ -12,7 +12,7 @@ void main() {
     );
 
     expect(find.text('AI 炼丹师 × 赛博仓鼠'), findsOneWidget);
-    expect(find.text('生成分享图'), findsOneWidget);
+    expect(find.text('分享成分名片'), findsOneWidget);
   });
 
   testWidgets('成分标签胶囊文案完整可见，不被裁切', (tester) async {
@@ -51,5 +51,19 @@ void main() {
 
     // 伪二维码 CustomPaint
     expect(find.byType(CustomPaint), findsWidgets);
+  });
+
+  testWidgets('底部分享成分名片按钮可滚动到可见区域，不被底部遮挡', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: const ArchetypeScreen()),
+      ),
+    );
+    await tester.pump();
+
+    await tester.scrollUntilVisible(find.text('分享成分名片'), 200.0);
+    await tester.pump();
+
+    expect(find.text('分享成分名片'), findsOneWidget);
   });
 }

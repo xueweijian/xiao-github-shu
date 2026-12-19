@@ -33,17 +33,16 @@ import '../features/welcome/presentation/oauth_consent_screen.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
 
 /// 全局路由表（go_router）。Web 端使用 path URL 策略（无 #），深链可直接打开。
-/// 5 个 Tab（发现/热榜/发布/许愿池/我的）走 StatefulShellRoute 保持各自滚动状态；
-/// 其余 23 个二级页面挂在根 Navigator 上，全屏覆盖底栏。
+/// Round-8：4 个 Tab（发现/热榜/收藏/我的）走 StatefulShellRoute 保持各自滚动状态；
+/// 发布（含 /publish/ai、/publish/select）与许愿池改为根 Navigator 顶层路由，全屏覆盖底栏；
+/// 其余二级页面同样挂根 Navigator。
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 GoRouter createRouter({String initialLocation = '/discover'}) {
   return GoRouter( navigatorKey: rootNavigatorKey, initialLocation: initialLocation, routes: [ StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => _ShellScaffold(navigationShell: navigationShell), branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/discover', builder: (_, _) => const DiscoverScreen())]), StatefulShellBranch(routes: [ GoRoute( path: '/hot',
-              builder: (_, _) => const HotScreen(), routes: [GoRoute(path: 'arena', builder: (_, _) => const ArenaScreen())], ), ]), StatefulShellBranch(routes: [ GoRoute( path: '/publish',
-              builder: (_, _) => const PublishScreen(), routes: [ GoRoute(path: 'ai', builder: (_, _) => const PublishAiScreen()),
-                GoRoute(path: 'select', builder: (_, _) => const PublishSelectScreen()), ], ), ]), StatefulShellBranch(routes: [GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen())]),
+              builder: (_, _) => const HotScreen(), routes: [GoRoute(path: 'arena', builder: (_, _) => const ArenaScreen())], ), ]), StatefulShellBranch(routes: [GoRoute(path: '/collections', builder: (_, _) => const CollectionsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/me', builder: (_, _) => const ProfileScreen())]), ], ), GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/auth/github', builder: (_, _) => const OAuthConsentScreen()), GoRoute( path: '/repo/:id', builder: (_, state) => RepoDetailScreen(repoId: state.pathParameters['id']!), routes: [
           GoRoute(path: 'source', builder: (_, state) => RepoSourceScreen(repoId: state.pathParameters['id']!)),
@@ -51,13 +50,15 @@ GoRouter createRouter({String initialLocation = '/discover'}) {
           GoRoute(path: 'health', builder: (_, state) => HealthScreen(repoId: state.pathParameters['id']!)),
           GoRoute(path: 'download', builder: (_, state) => DownloadScreen(repoId: state.pathParameters['id']!)), ], ),
       GoRoute(path: '/visualizations', builder: (_, state) => VisualizationsScreen(initialKind: state.uri.queryParameters['kind'])),
-      GoRoute(path: '/search', builder: (_, state) => SearchScreen(initialQuery: state.uri.queryParameters['q'] ?? '')), GoRoute(path: '/collections', builder: (_, _) => const CollectionsScreen()),
+      GoRoute(path: '/search', builder: (_, state) => SearchScreen(initialQuery: state.uri.queryParameters['q'] ?? '')),
       GoRoute(path: '/team-up', builder: (_, _) => const TeamUpScreen()), GoRoute(path: '/messages', builder: (_, _) => const MessagesScreen()),
       GoRoute(path: '/blindbox', builder: (_, _) => const BlindboxScreen()), GoRoute(path: '/archetype', builder: (_, _) => const ArchetypeScreen()),
       GoRoute(path: '/bloggers', builder: (_, _) => const BloggersScreen()), GoRoute(path: '/star-garden', builder: (_, _) => const StarGardenScreen()), GoRoute( path: '/notes',
         builder: (_, _) => const NotesListScreen(), routes: [ GoRoute( path: 'editor', builder: (_, state) => NoteEditorScreen( noteId: state.uri.queryParameters['id'],
               repoId: state.uri.queryParameters['repo'], ), ), ], ), GoRoute(path: '/hardware', builder: (_, _) => const HardwareScreen()),
       GoRoute(path: '/arena', builder: (_, _) => const ArenaScreen()), GoRoute(path: '/alternatives', builder: (_, state) => AlternativesScreen(initialQuery: state.uri.queryParameters['q'] ?? '')),
+      GoRoute( path: '/publish', builder: (_, _) => const PublishScreen(), routes: [ GoRoute(path: 'ai', builder: (_, _) => const PublishAiScreen()),
+            GoRoute(path: 'select', builder: (_, _) => const PublishSelectScreen()), ], ), GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const AiEndpointsSettingsScreen()), ],
   );
 }
@@ -69,6 +70,7 @@ class _ShellScaffold extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     return Scaffold( extendBody: true, body: navigationShell, bottomNavigationBar: AppBottomNav( currentIndex: navigationShell.currentIndex,
-        onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex), ), );
+        onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
+        onSearch: () => context.push('/search'), ), );
   }
 }

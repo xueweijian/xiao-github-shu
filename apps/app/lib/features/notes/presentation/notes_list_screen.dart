@@ -8,6 +8,7 @@ import '../../../core/providers/catalog.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/ui.dart';
+import '../markdown_strip.dart';
 
 enum _NoteCategory { all, analysis, deploy, idea, snippet }
 
@@ -58,7 +59,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
       Expanded(child: list.isEmpty
         ? EmptyState(emoji: '🗒️', title: q.isEmpty ? '还没有私密笔记' : '没找到匹配的笔记', description: q.isEmpty ? '把灵感、踩坑记录、代码片段记在这里' : '换个关键词试试',
             action: PrimaryButton(label: '＋ 新建灵感', expand: false, onTap: () => context.push('/notes/editor')))
-        : ListView.separated(padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xxl),
+        : ListView.separated(padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.paddingOf(context).bottom + 96),
             itemCount: list.length, separatorBuilder: (_, _) => vgap(AppSpacing.md), itemBuilder: (_, i) => _NoteCard(note: list[i]))), ]))));
   }
 }
@@ -75,8 +76,8 @@ class _NoteCard extends ConsumerWidget {
           behavior: HitTestBehavior.opaque, onTap: () => controller.togglePinNote(note.id), child: Icon(note.isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, size: 18,
             color: note.isPinned ? AppColors.brand : AppColors.inkTertiary))), hgap(AppSpacing.sm), Semantics(button: true, label: '删除笔记', child: GestureDetector(behavior: HitTestBehavior.opaque,
           onTap: () { controller.deleteNote(note.id); toast(context, '已删除笔记'); }, child: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.danger))), ]), vgap(AppSpacing.sm),
-      t(note.content, AppTextStyles.body, max: 2), vgap(AppSpacing.sm), row([ if (repo != null) ...[TagPill(label: repo.fullName, tone: TagTone.neutral, fontSize: 10), hgap(AppSpacing.sm)],
-        Expanded(child: t('私密 · ${formatRelativeTime(note.updatedAt)} · ${note.content.characters.length} 字', AppTextStyles.tiny)), ]), if (note.tags.isNotEmpty) ...[vgap(AppSpacing.sm),
+      t(stripMarkdown(note.content), AppTextStyles.body, max: 2), vgap(AppSpacing.sm), row([ if (repo != null) ...[TagPill(label: repo.fullName, tone: TagTone.neutral, fontSize: 10), hgap(AppSpacing.sm)],
+        Expanded(child: t('私密 · ${formatRelativeTime(note.updatedAt)} · ${note.content.characters.length} 字', AppTextStyles.tiny, max: 2)), ]), if (note.tags.isNotEmpty) ...[vgap(AppSpacing.sm),
         Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [for (final tag in note.tags) TagPill(label: '#$tag', fontSize: 10)])], ]));
   }
 }

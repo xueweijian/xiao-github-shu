@@ -147,14 +147,22 @@ class AwesomeCollection {
   final List<Repo> items;
 }
 
+/// 斗兽场单条观点评论：按场次独立存放，用户 / 点赞数 / 内容互不相同。
+class ArenaComment {
+  const ArenaComment({required this.id, required this.authorName, required this.avatar, required this.text, required this.likes});
+  final String id, authorName, avatar, text;
+  final int likes;
+}
+
 class ArenaBattle {
-  const ArenaBattle({required this.id, required this.title, required this.subtitle, required this.left, required this.right, required this.leftVotes, required this.rightVotes, required this.dimensions, required this.leftScores, required this.rightScores, required this.tags,});
+  const ArenaBattle({required this.id, required this.title, required this.subtitle, required this.left, required this.right, required this.leftVotes, required this.rightVotes, required this.dimensions, required this.leftScores, required this.rightScores, required this.tags, this.comments = const []});
 
   final String id, title, subtitle;
   final Repo left, right;
   final int leftVotes, rightVotes;
   final List<String> dimensions, tags;
   final List<double> leftScores, rightScores;
+  final List<ArenaComment> comments;
 
   int get totalVotes => leftVotes + rightVotes;
   double get leftPercent => totalVotes == 0 ? 0.5 : leftVotes / totalVotes;

@@ -1,39 +1,43 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:gituncle/core/providers/app_state.dart';
-import 'package:gituncle/core/widgets/app_shell.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gituncle/features/welcome/presentation/oauth_consent_screen.dart';
 
 void main() {
-  testWidgets('确认授权后写入 githubConnected 状态', (tester) async {
+  testWidgets('PAT 引导页展示生成步骤与前往设置按钮，不含伪造授权文案', (tester) async {
     final router = GoRouter(
       initialLocation: '/auth/github',
       routes: [
         GoRoute(path: '/auth/github', builder: (_, _) => const OAuthConsentScreen()),
-        GoRoute(path: '/discover', builder: (_, _) => const Scaffold(body: Text('discover'))),
+        GoRoute(path: '/settings', builder: (_, _) => const Scaffold(body: Text('settings-destination'))),
       ],
     );
 
-    await tester.pumpWidget(
-      ProviderScope(child: MaterialApp.router(routerConfig: router)),
-    );
+    await tester.pumpWidget(ProviderScope(child: MaterialApp.router(routerConfig: router)));
 
-    expect(find.text('GitHub 授权'), findsOneWidget);
-    await tester.tap(find.text('确认授权并登录'));
-    await tester.pump();
-
-    final container = ProviderScope.containerOf(tester.element(find.byType(OAuthConsentScreen)));
-    expect(container.read(appStateProvider).githubConnected, isTrue);
+    expect(find.text('用 PAT 登录 GitHub'), findsOneWidget);
+    expect(find.textContaining('Personal access tokens'), findsOneWidget);
+    expect(find.textContaining('ghp_'), findsOneWidget);
+    // 不再有伪造的 OAuth 账户与授权成功按钮。
+    expect(find.text('@geek_user'), findsNothing);
+    expect(find.text('确认授权并登录'), findsNothing);
   });
 
-  testWidgets('授权卡并列展示 AppAvatar、GitHub 图标与 @login', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: OAuthConsentScreen())));
+  testWidgets('点击前往设置页粘贴 PAT 跳转到 /settings', (tester) async {
+    final router = GoRouter(
+      initialLocation: '/auth/github',
+      routes: [
+        GoRoute(path: '/auth/github', builder: (_, _) => const OAuthConsentScreen()),
+        GoRoute(path: '/settings', builder: (_, _) => const Scaffold(body: Text('settings-destination'))),
+      ],
+    );
 
-    expect(find.byType(AppAvatar), findsOneWidget);
-    expect(find.text('🐙'), findsOneWidget);
-    expect(find.text('@geek_user'), findsOneWidget);
-    expect(find.text('不会读取你的私有代码仓库'), findsOneWidget);
+    await tester.pumpWidget(ProviderScope(child: MaterialApp.router(routerConfig: router)));
+
+    await tester.tap(find.text('前往设置页粘贴 PAT'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('settings-destination'), findsOneWidget);
   });
 }

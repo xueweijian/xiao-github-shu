@@ -66,3 +66,9 @@
 - 点赞 / 收藏即时反馈（乐观更新 + 触感震动）。
 - 弱网与离线：已看过的卡片缓存，地铁里可回看。
 - 详情页底部操作栏固定，单手可达。
+
+## 5. 本轮新增编码约定
+
+- **数值格式化统一走紧凑计数函数**：Star / 下载 / 未读等可计数数字一律用 `formatCompactNumber`（当前实现位于 `core/utils/format.dart` 的 `formatCount`，待 core 侧统一改名 `formatCompactNumber`）；页面内不得再手写 `k`/`w` 后缀或 `toString()` 拼数字。
+- **标签一律 Wrap**：同一行内出现两个及以上 `TagPill` / `Pill` 时，使用 `Wrap(spacing: 6, runSpacing: 6, children: [...])` 横向流式换行；禁止把多个标签塞进 `Row` 后靠 `Expanded`/省略号裁切，窄屏必须能自然折行。
+- **滚动页底部 padding 规范**：带列表 / 滚动区域的页面，底部 padding 必须计入系统安全区与悬浮底栏高度，即 `MediaQuery.of(context).padding.bottom + 96`（96 = 悬浮底栏高度 + 留白）；根级全屏覆盖页同样保留安全区 padding。列表最后一项必须能滚动到可见区域，不被底栏或 Home 指示条遮挡。

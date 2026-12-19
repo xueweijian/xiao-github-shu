@@ -24,7 +24,6 @@ class _PublishScreenState extends ConsumerState<PublishScreen> {
   final _tags = TextEditingController();
   RepoCategory _category = RepoCategory.recommend;
   int _cover = 0;
-  int _images = 0;
 
   /// AI 封面生成中：防重复点击；生成成功后记录远端 URL，失败保持渐变选中态。
   bool _loadingCover = false;
@@ -86,7 +85,7 @@ class _PublishScreenState extends ConsumerState<PublishScreen> {
     // 未配置 LLM 时「AI 种草工坊」入口完全不渲染（用户拍板：没有 Key 就没有这个功能）。
     final aiAvailable = ref.watch(aiCopyServiceProvider).isAvailable;
     _coverAvailable = ref.watch(coverImageServiceProvider).isAvailable;
-    return Scaffold( body: GradientBackground( child: SafeArea( child: SingleChildScrollView( padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, 96), child: col([
+    return Scaffold( body: GradientBackground( child: SafeArea( child: SingleChildScrollView( padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), child: col([
               const PageHeader(title: '发布项目', subtitle: '让更多人发现你的优秀开源作品'), vgap(AppSpacing.md), _GithubCard(connected: state.githubConnected, login: state.userLogin), vgap(AppSpacing.sm),
               _EntryCard(emoji: '🔗', title: '从我的仓库选一个', subtitle: '授权后同步你的 GitHub 收藏与仓库', onTap: _requireAuth), vgap(AppSpacing.sm), _manualCard(), vgap(AppSpacing.sm),
               if (aiAvailable) ...[
@@ -98,7 +97,7 @@ class _PublishScreenState extends ConsumerState<PublishScreen> {
 
   Widget _manualCard() => card([ row([emojiTile('✍️'), hgap(AppSpacing.md), Expanded(child: col([t('手动填写发布', AppTextStyles.title), t('填写项目名与一句话说人话', AppTextStyles.small)]))]), vgap(AppSpacing.md),
         _field(_name, '项目名，如 my-awesome-repo'), vgap(AppSpacing.sm), _field(_summary, '一句话说人话：这个项目解决了什么痛点', maxLines: 2), vgap(AppSpacing.sm), _field(_tags, '标签，逗号分隔，如：AI, 效率工具'), vgap(AppSpacing.sm),
-        if (_coverAvailable) _coverRow(), vgap(AppSpacing.sm), _addImage(), vgap(AppSpacing.sm),
+        if (_coverAvailable) _coverRow(), vgap(AppSpacing.sm),
         row([t('分类', AppTextStyles.label), hgap(AppSpacing.sm), Expanded(child: DropdownButton<RepoCategory>(value: _category, isExpanded: true, underline: const SizedBox.shrink(), items: [for (final c in RepoCategory.values) DropdownMenuItem(value: c, child: Text('${c.emoji} ${c.label}'))], onChanged: (v) => setState(() => _category = v ?? _category)))]),
         vgap(AppSpacing.md), PrimaryButton(label: '立即发布项目', icon: Icons.rocket_launch_rounded, onTap: _publish), ]);
 
@@ -129,9 +128,6 @@ class _PublishScreenState extends ConsumerState<PublishScreen> {
         ), ), );
   }
 
-  Widget _addImage() => GestureDetector( onTap: () { setState(() => _images++); toast(context, '已添加 $_images 张图片（演示）'); }, child: Container( height: 48, alignment: Alignment.center,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.lineStrong, width: 1)),
-          child: row([const Icon(Icons.add_rounded, size: 18, color: AppColors.inkSecondary), hgap(6), t('＋ 添加图片（GIF/实拍）', AppTextStyles.small)], main: MainAxisAlignment.center), ), );
 }
 
 class _EntryCard extends StatelessWidget {
@@ -141,7 +137,7 @@ class _EntryCard extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   @override Widget build(BuildContext context) => GlassCard( onTap: onTap,
-        child: row([emojiTile(emoji), hgap(AppSpacing.md), Expanded(child: col([t(title, AppTextStyles.title), t(subtitle, AppTextStyles.small)])), const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary)]),
+        child: row([emojiTile(emoji), hgap(AppSpacing.md), Expanded(child: col([t(title, AppTextStyles.title, max: 2), t(subtitle, AppTextStyles.small, max: 2)])), const Icon(Icons.chevron_right_rounded, color: AppColors.inkTertiary)]),
       );
 }
 
@@ -150,6 +146,6 @@ class _GithubCard extends StatelessWidget {
   final bool connected;
   final String login;
   @override Widget build(BuildContext context) => GlassCard( child: row([ emojiTile('🐙'), hgap(AppSpacing.md),
-          Expanded(child: col([t(connected ? '已连接 GitHub' : '授权连接 GitHub 账号', AppTextStyles.title), t(connected ? '@$login' : '授权后即可同步收藏与仓库，自动给原仓库加星', AppTextStyles.small)])),
+          Expanded(child: col([t(connected ? '已连接 GitHub' : '授权连接 GitHub 账号', AppTextStyles.title, max: 2), t(connected ? '@$login' : '授权后即可同步收藏与仓库，自动给原仓库加星', AppTextStyles.small, max: 2)])),
           connected ? Pill(label: '切换仓库', onTap: () => context.push('/publish/select')) : PrimaryButton(label: '连接 GitHub 授权', expand: false, onTap: () => context.push('/auth/github')), ]), );
 }

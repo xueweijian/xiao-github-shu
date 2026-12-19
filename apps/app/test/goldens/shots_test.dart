@@ -124,8 +124,8 @@ const List<String> _kCjkSystemPaths = [
 ];
 
 /// 与 [kFontFallback] 对齐的 CJK 族名，加载同一 ttc 时一并注册，避免回退查找落空。
+/// 注：主字体 Roboto 由仓库内打包 ttf 注册（见下），不再复用 CJK 字库度量。
 const List<String> _kCjkFamilyNames = [
-  'Roboto',
   'NotoSansCJK',
   'Noto Sans CJK SC',
   'Noto Sans SC',
@@ -158,6 +158,12 @@ Future<void> _loadSystemFonts() async {
   // NotoEmoji 单色轮廓字体：flutter_tester 不支持 NotoColorEmoji（CBDT 位图），
   // 用 bundle 内的单色轮廓 NotoEmoji 兜底，避免截图里 emoji 渲染成 tofu 方框。
   await _tryLoadAssetFonts('NotoEmoji', ['assets/fonts/NotoEmoji-Regular.ttf']);
+  // 主字体 Roboto（Latin / 数字 / 符号）：打包 ttf，与 pubspec `fonts:` 段一致。
+  await _tryLoadAssetFonts('Roboto', [
+    'assets/fonts/Roboto-Regular.ttf',
+    'assets/fonts/Roboto-Medium.ttf',
+    'assets/fonts/Roboto-Bold.ttf',
+  ]);
   // 等宽字体：代码 / JSON / 编辑器正文；CJK 与 emoji 走 fontFamilyFallback 回退。
   await _tryLoadAssetFonts('JetBrainsMono', [
     'assets/fonts/JetBrainsMono-Regular.ttf',

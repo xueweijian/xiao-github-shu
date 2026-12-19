@@ -28,6 +28,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '测试标题');
     await tester.enterText(find.byType(TextField).at(1), 'AI, 待试');
     await tester.enterText(find.byType(TextField).last, '测试正文');
+    expect(find.text('保存'), findsOneWidget, reason: '编辑器只保留一个保存按钮');
     await tester.tap(find.text('保存').first);
     await tester.pump();
 

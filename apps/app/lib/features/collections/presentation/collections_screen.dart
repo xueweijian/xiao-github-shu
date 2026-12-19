@@ -33,8 +33,15 @@ class _CollectionsScreenState extends ConsumerState<CollectionsScreen> {
 
   @override Widget build(BuildContext context) {
     final collections = ref.watch(collectionsProvider).where(_filter.match).toList();
-    return SubPage( title: 'Awesome 宝藏合集', scroll: true, body: col([ ChipRow<_Filter>(values: _Filter.values, selected: _filter, label: (f) => f.label, onChanged: (f) => setState(() => _filter = f)),
-        vgap(AppSpacing.sm), for (final c in collections)
+    return SubPage( title: 'Awesome 宝藏合集', scroll: true,
+        padding: EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96),
+        body: col([ ChipRow<_Filter>(values: _Filter.values, selected: _filter, label: (f) => f.label, onChanged: (f) => setState(() => _filter = f)),
+        vgap(AppSpacing.sm),
+        if (collections.isEmpty)
+          EmptyState(emoji: '🗂️', title: '这个分类下还没有合集', description: '换个分类看看，收藏的仓库会按主题归到这里。',
+              action: PrimaryButton(label: '查看全部合集', expand: false, onTap: () => setState(() => _filter = _Filter.all)))
+        else
+          for (final c in collections)
           Padding(padding: const EdgeInsets.only(bottom: AppSpacing.md), child: _CollectionCard(collection: c, collapsed: _collapsed.contains(c.id), onToggle: () => _toggle(c.id), onRepoTap: (repo) => context.push('/repo/${repo.id}'))),
       ], align: CrossAxisAlignment.start), );
   }
@@ -51,11 +58,11 @@ class _CollectionCard extends StatelessWidget {
     final c = collection;
     return card([ GestureDetector(behavior: HitTestBehavior.opaque, onTap: onToggle, child: row([
         Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(gradient: LinearGradient(colors: AppColors.covers[c.repoCount % AppColors.covers.length]), borderRadius: BorderRadius.circular(AppRadius.md)), child: Text(c.emoji, style: const TextStyle(fontSize: 22))),
-        hgap(AppSpacing.sm), Expanded(child: col([t(c.title, AppTextStyles.h3), t(c.subtitle, AppTextStyles.small)], align: CrossAxisAlignment.start)),
+        hgap(AppSpacing.sm), Expanded(child: col([t(c.title, AppTextStyles.h3, max: 2), t(c.subtitle, AppTextStyles.small, max: 2)], align: CrossAxisAlignment.start)),
         Icon(collapsed ? Icons.expand_more_rounded : Icons.expand_less_rounded, size: 22, color: AppColors.inkTertiary), ])), vgap(AppSpacing.sm),
       row([const Icon(Icons.folder_rounded, size: 13, color: AppColors.inkTertiary), hgap(3), Text('${c.repoCount} 个项目', style: AppTextStyles.tiny), hgap(AppSpacing.sm), const Icon(Icons.schedule_rounded, size: 13, color: AppColors.inkTertiary), hgap(3), Text('更新于 ${formatDate(c.updatedAt)}', style: AppTextStyles.tiny)]),
       if (!collapsed) ...[ vgap(AppSpacing.sm),
-        GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: AppSpacing.sm, crossAxisSpacing: AppSpacing.sm, children: [for (final repo in c.items) _RepoCell(repo: repo, onTap: () => onRepoTap(repo))]),
+        GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 0.78, mainAxisSpacing: AppSpacing.sm, crossAxisSpacing: AppSpacing.sm, children: [for (final repo in c.items) _RepoCell(repo: repo, onTap: () => onRepoTap(repo))]),
       ], ]);
   }
 }
@@ -67,7 +74,7 @@ class _RepoCell extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     final summary = repo.summaryZh.startsWith('AI说人话') ? repo.summaryZh : 'AI说人话：${repo.summaryZh}';
-    return GlassCard(onTap: onTap, padding: const EdgeInsets.all(AppSpacing.sm), child: col([ CoverArt(repo: repo, radius: 10, height: 44), vgap(6), t(repo.titleZh, AppTextStyles.title), vgap(2),
-      t(summary, AppTextStyles.small, max: 1), ], align: CrossAxisAlignment.start));
+    return GlassCard(onTap: onTap, padding: const EdgeInsets.all(AppSpacing.sm), child: col([ CoverArt(repo: repo, radius: 10, height: 72), vgap(6), t(repo.titleZh, AppTextStyles.title, max: 2), vgap(2),
+      t(summary, AppTextStyles.small, max: 2), ], align: CrossAxisAlignment.start));
   }
 }

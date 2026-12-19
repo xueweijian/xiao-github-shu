@@ -5,6 +5,13 @@ import 'package:gituncle/app/theme/tokens.dart';
 import 'package:gituncle/core/widgets/app_shell.dart';
 import 'package:material_ui/material_ui.dart';
 
+Scrollable _mainScroll(WidgetTester tester) => find
+    .byType(Scrollable)
+    .evaluate()
+    .map((e) => e.widget)
+    .whereType<Scrollable>()
+    .firstWhere((s) => s.axis == Axis.vertical);
+
 void main() {
   testWidgets('点击消息后未读数减少', (tester) async {
     final router = createRouter(initialLocation: '/messages');
@@ -54,5 +61,23 @@ void main() {
     expect(find.text('你 Star 的仓库有新 PR 等你评审'), findsOneWidget);
     expect(find.text('新星速递：今日涨星 +590'), findsNothing);
     expect(find.text('你关注的项目发布了新版本'), findsNothing);
+  });
+
+  testWidgets('消息列表最后一项可滚动到可见区域，不被底部遮挡', (tester) async {
+    final router = createRouter(initialLocation: '/messages');
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(theme: buildAppTheme(), routerConfig: router),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.scrollUntilVisible(find.text('你的许愿被 3 位开发者认领'), 200.0,
+        scrollable: find.byWidget(_mainScroll(tester)));
+    await tester.pump();
+
+    expect(find.text('你的许愿被 3 位开发者认领'), findsOneWidget);
+    // 消息点击会弹 1500ms toast，推进假时钟自然结束。
+    await tester.pump(const Duration(seconds: 2));
   });
 }

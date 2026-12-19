@@ -1,68 +1,66 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gituncle/core/widgets/app_shell.dart';
-import 'package:gituncle/features/community/presentation/wishlist_screen.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:gituncle/core/providers/app_state.dart';
+import 'package:gituncle/features/community/presentation/wishlist_screen.dart';
 
-void main() {
-  testWidgets('喂食后文案切换；助力后按钮变为「已助力」', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(home: const WishlistScreen()),
-      ),
+GoRouter _router() => GoRouter(
+      initialLocation: '/wishlist',
+      routes: [
+        GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen()),
+        GoRoute(path: '/settings', builder: (_, _) => const Scaffold(body: Text('settings-destination'))),
+      ],
     );
 
-    // 电子宠物 Tab：喂食前 → 喂食后
-    await tester.tap(find.widgetWithText(Pill, '电子宠物'));
-    await tester.pump();
-    expect(find.text('今日还没喂食，点按钮投喂它'), findsOneWidget);
-    await tester.tap(find.text('喂食'));
-    await tester.pump();
-    expect(find.text('今日已喂食 🥬'), findsOneWidget);
+void main() {
+  testWidgets('只保留许愿池主列表，不再出现电子宠物 / 卷王榜 / 猎人榜', (tester) async {
+    await tester.pumpWidget(ProviderScope(child: MaterialApp.router(routerConfig: _router())));
 
-    // 许愿池 Tab：第一条愿望点「+1 助力」→ 变为「已助力」
-    await tester.tap(find.widgetWithText(Pill, '许愿池'));
-    await tester.pump();
+    expect(find.text('许愿池'), findsWidgets);
+    expect(find.text('电子宠物'), findsNothing);
+    expect(find.text('卷王榜'), findsNothing);
+    expect(find.text('猎人榜'), findsNothing);
+  });
+
+  testWidgets('未登录点 +1 助力 → 登录引导，不写入助力', (tester) async {
+    await tester.pumpWidget(ProviderScope(child: MaterialApp.router(routerConfig: _router())));
+
+    final container = ProviderScope.containerOf(tester.element(find.byType(WishlistScreen)));
+    expect(container.read(appStateProvider).isLoggedIn, isFalse);
+
     final support = find.text('+1 助力').first;
     await tester.ensureVisible(support);
     await tester.tap(support);
     await tester.pump();
-    expect(find.text('已助力'), findsWidgets);
+
+    expect(find.text('登录后可助力愿望'), findsOneWidget);
+    expect(container.read(appStateProvider).supportedWishIds, isEmpty);
+    expect(find.text('已助力'), findsNothing);
   });
 
-  testWidgets('顶部 Tab 与愿望胶囊文案完整可见，不被裁切', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(home: const WishlistScreen()),
-      ),
-    );
+  testWidgets('已登录助力后按钮变为已助力', (tester) async {
+    await tester.pumpWidget(ProviderScope(child: MaterialApp.router(routerConfig: _router())));
 
-    // 顶部四个筛选 Tab 文案完整可见
-    expect(find.text('许愿池'), findsWidgets); // 标题 + 选中 Tab 各一处
-    expect(find.text('电子宠物'), findsOneWidget);
-    expect(find.text('卷王榜'), findsOneWidget);
-    expect(find.text('猎人榜'), findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(find.byType(WishlistScreen)));
+    container.read(appStateProvider.notifier).loginWithPat(login: 'octocat', pat: 'ghp_x');
+    await tester.pump();
 
-    // 愿望状态 / 分类胶囊文案完整可见
+    final support = find.text('+1 助力').first;
+    await tester.ensureVisible(support);
+    await tester.tap(support);
+    await tester.pump();
+
+    expect(find.text('已助力'), findsWidgets);
+    expect(container.read(appStateProvider).supportedWishIds, isNotEmpty);
+  });
+
+  testWidgets('愿望状态 / 分类胶囊文案完整可见，不被裁切', (tester) async {
+    await tester.pumpWidget(ProviderScope(child: MaterialApp.router(routerConfig: _router())));
+
     expect(find.text('求立项'), findsWidgets);
     expect(find.text('有人立项'), findsOneWidget);
     expect(find.text('影音'), findsOneWidget);
     expect(find.text('整活'), findsOneWidget);
-  });
-
-  testWidgets('卷王榜 / 猎人榜各展示 3 条静态榜单', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(home: const WishlistScreen()),
-      ),
-    );
-
-    await tester.tap(find.widgetWithText(Pill, '卷王榜'));
-    await tester.pump();
-    expect(find.textContaining('@'), findsNWidgets(3));
-
-    await tester.tap(find.widgetWithText(Pill, '猎人榜'));
-    await tester.pump();
-    expect(find.textContaining('@'), findsNWidgets(3));
   });
 }

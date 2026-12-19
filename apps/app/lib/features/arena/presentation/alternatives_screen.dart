@@ -28,7 +28,7 @@ class _AlternativesScreenState extends ConsumerState<AlternativesScreen> {
     final cardWidth = (width - AppSpacing.page * 2 - AppSpacing.md) / 2;
 
     return Scaffold(backgroundColor: AppColors.bgGradient.first, body: GradientBackground(child: SafeArea(
-      child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, 96), children: [ const AppTopBar(title: '开源平替'),
+      child: ListView(padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.paddingOf(context).bottom + 96), children: [ const AppTopBar(title: '开源平替'),
         const PageHeader(title: '付费软件的免费开源替代', subtitle: '省下的都是真金白银，数据还握在自己手里'), if (_query.trim().isEmpty) Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
             for (final m in catalog.take(4)) Pill(label: m.paidName, emoji: m.paidEmoji, selected: false, onTap: () { _controller.text = m.paidName; setState(() => _query = m.paidName); }), ]),
         vgap(AppSpacing.md), Container(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

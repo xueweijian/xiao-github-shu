@@ -1,7 +1,10 @@
 /// 展示层格式化：所有数字 / 日期规则集中在这里，便于单测。
 library;
 
-String formatCount(num value) {
+/// 紧凑计数：86000 → `86k`、8600 → `8.6k`、999 → `999`、1500000 → `1.5M`。
+/// 全站 Star / 关注 / 赞 / 评论等数量一律走这里，禁止各自手写换算。
+/// 边界：NaN / Infinity / 0 与负数按原值就近展示；负数保留负号（如 -8600 → `-8.6k`）。
+String formatCompactNumber(num value) {
   if (value.isNaN || value.isInfinite) return '0';
   final abs = value.abs();
   if (abs < 1000) return value.round().toString();
@@ -11,7 +14,12 @@ String formatCount(num value) {
 
 String _trimZero(String text) => text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
 
-String formatDelta(int delta) => delta <= 0 ? '0' : '+${formatCount(delta)}';
+/// 旧入口：语义与 [formatCompactNumber] 完全一致，仅保留以兼容既有调用；
+/// 新代码请直接使用 [formatCompactNumber]。
+@Deprecated('use formatCompactNumber')
+String formatCount(num value) => formatCompactNumber(value);
+
+String formatDelta(int delta) => delta <= 0 ? '0' : '+${formatCompactNumber(delta)}';
 
 String formatDate(String iso) {
   final date = DateTime.tryParse(iso);

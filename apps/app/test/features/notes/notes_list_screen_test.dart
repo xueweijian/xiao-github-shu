@@ -51,4 +51,13 @@ void main() {
     expect(find.text('给爸妈家搭 NAS 相册'), findsOneWidget);
     expect(find.text('MochiDiffusion 本地出图笔记'), findsNothing);
   });
+
+  testWidgets('列表预览不暴露 Markdown 粗体 / 反引号原始符号', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: NotesListScreen())));
+
+    expect(find.textContaining('**'), findsNothing);
+    expect(find.textContaining('`'), findsNothing);
+    // 清洗后正文关键词仍可见
+    expect(find.textContaining('提示词先写构图'), findsOneWidget);
+  });
 }

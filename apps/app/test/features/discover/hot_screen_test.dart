@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,14 +63,27 @@ void main() {
     expect(find.byType(RepoRankTile), findsWidgets);
   });
 
-  testWidgets('HotScreen 右上角搜索入口与前三名奖牌标识', (tester) async {
+  testWidgets('HotScreen 右上角搜索入口保留；前三名不再渲染奖牌行', (tester) async {
     await tester.pumpWidget(_wrapSeed());
     await tester.pump();
 
     expect(find.bySemanticsLabel('搜索热榜'), findsOneWidget);
-    expect(find.text('🥇'), findsOneWidget);
-    expect(find.text('🥈'), findsOneWidget);
-    expect(find.text('🥉'), findsOneWidget);
+    expect(find.text('🥇'), findsNothing);
+    expect(find.text('🥈'), findsNothing);
+    expect(find.text('🥉'), findsNothing);
+  });
+
+  testWidgets('Round-8 高密度榜单：首屏可见 ≥5 条 RepoRankTile', (tester) async {
+    await tester.pumpWidget(_wrapSeed());
+    await _pumpUntil(tester, () => find.byType(RepoRankTile).evaluate().isNotEmpty, reason: '种子榜单渲染');
+
+    final viewport = tester.getRect(find.byType(Scaffold).first);
+    final tiles = find.byType(RepoRankTile);
+    final visible = [
+      for (var i = 0; i < tiles.evaluate().length; i++)
+        if (tester.getRect(tiles.at(i)).bottom <= viewport.bottom) i,
+    ];
+    expect(visible.length, greaterThanOrEqualTo(5), reason: '首屏可见条目数：${visible.length}');
   });
 
   testWidgets('热榜远端成功：榜单采用远端仓库并按 Star 降序', (tester) async {
@@ -80,11 +94,11 @@ void main() {
     await tester.pumpWidget(_wrap(fake));
     await _pumpUntil(tester, () => find.text('zzz-high').evaluate().isNotEmpty, reason: '远端热榜到达');
 
-    expect(find.text('zzz-high'), findsOneWidget);
-    expect(find.text('aaa-low'), findsOneWidget);
-    // 高星仓库排在低星仓库之上。
-    expect(tester.getTopLeft(find.text('zzz-high')).dy,
-        lessThan(tester.getTopLeft(find.text('aaa-low')).dy));
+    expect(find.text('zzz-high'), findsWidgets);
+    expect(find.text('aaa-low'), findsWidgets);
+    // 高星仓库排在低星仓库之上（名称行取首处匹配）。
+    expect(tester.getTopLeft(find.text('zzz-high').first).dy,
+        lessThan(tester.getTopLeft(find.text('aaa-low').first).dy));
   });
 
   testWidgets('热榜远端失败：回退本地种子榜单，条目照常渲染', (tester) async {
@@ -94,5 +108,48 @@ void main() {
     await _pumpUntil(tester, () => find.byType(RepoRankTile).evaluate().isNotEmpty, reason: '回退种子榜单渲染');
 
     expect(find.byType(RepoRankTile), findsWidgets);
+  });
+
+  testWidgets('离线兜底：只显示弱提示，不上屏 DioException / 主机名 / Socket 原文', (tester) async {
+    final dnsError = DioException(
+      requestOptions: RequestOptions(path: '/search/repositories'),
+      type: DioExceptionType.connectionError,
+      error: 'Failed host lookup: api.github.com',
+    );
+    final fake = FakeRepoRemoteSource(error: dnsError);
+
+    await tester.pumpWidget(_wrap(fake));
+    await _pumpUntil(tester, () => find.text('离线·本地数据').evaluate().isNotEmpty, reason: '兜底弱提示出现');
+
+    expect(find.byType(RepoRankTile), findsWidgets);
+    expect(find.text('离线·本地数据'), findsOneWidget);
+    expect(find.textContaining('DioException'), findsNothing);
+    expect(find.textContaining('Failed host lookup'), findsNothing);
+    expect(find.textContaining('SocketException'), findsNothing);
+    expect(find.textContaining('offline'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('总榜不展示「今日涨星」；切到 1 天榜后出现区间前缀', (tester) async {
+    await tester.pumpWidget(_wrapSeed());
+    await _pumpUntil(tester, () => find.byType(RepoRankTile).evaluate().isNotEmpty, reason: '种子榜单渲染');
+
+    // 总榜：不出现今日涨星文案。
+    expect(find.textContaining('今日+'), findsNothing);
+    expect(find.textContaining('今日'), findsNothing);
+
+    await tester.tap(find.text('1天'));
+    await tester.pump();
+
+    // 1 天榜：至少一条带「今日+」前缀（种子 growth 非全 0）。
+    expect(find.textContaining('今日+'), findsWidgets);
+  });
+
+  testWidgets('封面回退路径：OpenGraph 加载失败时兜底卡片不抛异常', (tester) async {
+    await tester.pumpWidget(_wrapSeed());
+    await _pumpUntil(tester, () => find.byType(RepoRankTile).evaluate().isNotEmpty, reason: '种子榜单渲染');
+
+    expect(find.byType(RepoRankTile), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }

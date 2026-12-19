@@ -17,7 +17,7 @@
       "license": "GPL-3.0",
       "stats": {
         "stars": 8000,
-        "forks": 512,
+        "forks": 363,
         "contributors": 36,
         "usedBy": 96,
         "discussions": 24,
@@ -93,15 +93,15 @@
       "owner": "ganeshshrivel",
       "name": "openmtp",
       "descriptionEn": "OpenMTP – Advanced Android File Transfer Application for macOS",
-      "titleZh": "openmtp - 网页直连秒传文件",
-      "summaryZh": "AI说人话：局域网跨设备秒传神器，免安装打开即用。插上数据线，浏览器里直接拖文件，双向都能传，传 4K 视频也没断过。",
+      "titleZh": "openmtp - 在 macOS 上用 USB 管理安卓文件",
+      "summaryZh": "USB 数据线连接安卓手机，像本地磁盘一样浏览、拖拽文件，双向传输替代官方 Android File Transfer，大文件拖拽也稳。",
       "tags": [
-        "跨平台",
-        "局域网传输",
-        "免安装"
+        "Android",
+        "USB 传输",
+        "macOS"
       ],
       "category": "efficiency",
-      "language": "Swift",
+      "language": "JavaScript",
       "license": "GPL-3.0",
       "stats": {
         "stars": 7900,
@@ -113,16 +113,28 @@
       },
       "languages": [
         {
-          "language": "Swift",
-          "percent": 62.0
+          "language": "JavaScript",
+          "percent": 48.0
         },
         {
-          "language": "JavaScript",
-          "percent": 26.0
+          "language": "TypeScript",
+          "percent": 24.0
+        },
+        {
+          "language": "CSS",
+          "percent": 12.0
         },
         {
           "language": "Shell",
-          "percent": 12.0
+          "percent": 8.0
+        },
+        {
+          "language": "Go",
+          "percent": 4.0
+        },
+        {
+          "language": "C++",
+          "percent": 4.0
         }
       ],
       "coverIndex": 5,
@@ -174,7 +186,7 @@
       },
       "likes": 840,
       "demoUrl": null,
-      "quickTry": true,
+      "quickTry": false,
       "genuine": 96,
       "hasChinese": false,
       "isNew": false,
@@ -2132,8 +2144,8 @@
   "seedBattles": [
     {
       "id": "b1",
-      "title": "Immich vs PhotoPrism",
-      "subtitle": "NAS相册之争",
+      "title": "immich vs syncthing",
+      "subtitle": "NAS 相册与文件同步之争",
       "leftId": "immich",
       "rightId": "syncthing",
       "leftVotes": 6800,
@@ -2163,8 +2175,8 @@
     },
     {
       "id": "b2",
-      "title": "Ruff vs Flake8",
-      "subtitle": "Python 代码检查谁更快",
+      "title": "ruff vs magic-wormhole",
+      "subtitle": "命令行效率工具横向 PK",
       "leftId": "ruff",
       "rightId": "magic-wormhole",
       "leftVotes": 9100,
@@ -2182,9 +2194,9 @@
         0.94
       ],
       "rightScores": [
-        0.45,
-        0.6,
-        0.62,
+        0.55,
+        0.5,
+        0.72,
         0.58
       ],
       "tags": [

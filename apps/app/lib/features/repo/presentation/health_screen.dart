@@ -26,7 +26,7 @@ class HealthScreen extends ConsumerWidget {
       'low' => AppColors.success, 'medium' => AppColors.amber, _ => AppColors.danger, };
 
     return Scaffold(body: GradientBackground(child: SafeArea(child: Column(children: [ const AppTopBar(title: '项目体检 · 水军照妖镜'), Expanded(child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xl), children: [ card([row([
+        padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), children: [ card([row([
             SizedBox(width: 110, height: 110, child: Stack(alignment: Alignment.center, children: [
               CircularProgressIndicator(value: score / 100, strokeWidth: 10, color: score >= 70 ? AppColors.success : AppColors.amber, backgroundColor: AppColors.surfaceSunken),
               col([t('$score', AppTextStyles.h1), t('分', AppTextStyles.tiny)], align: CrossAxisAlignment.center), ])), hgap(AppSpacing.lg), Expanded(child: col([
@@ -60,7 +60,7 @@ class _CheckRow extends StatelessWidget {
   final String detail;
   @override Widget build(BuildContext context) => Padding( padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: GlassCard(child: row([
       Icon(passed ? Icons.check_circle_rounded : Icons.cancel_rounded, color: passed ? AppColors.success : AppColors.danger, size: 22), hgap(AppSpacing.md),
-      col([t(checkLabel, AppTextStyles.bodyStrong), vgap(2), t(detail, AppTextStyles.tiny)]), SizedBox(width: 60, child: ClipRRect(borderRadius: BorderRadius.circular(99),
+      Expanded(child: col([t(checkLabel, AppTextStyles.bodyStrong, max: 2), vgap(2), t(detail, AppTextStyles.tiny, max: 2)])), SizedBox(width: 60, child: ClipRRect(borderRadius: BorderRadius.circular(99),
         child: LinearProgressIndicator(value: passed ? 1 : 0, minHeight: 8, color: passed ? AppColors.success : AppColors.danger, backgroundColor: AppColors.surfaceSunken))), ])), );
 }
 

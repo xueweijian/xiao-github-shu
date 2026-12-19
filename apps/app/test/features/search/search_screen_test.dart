@@ -13,6 +13,13 @@ Widget _wrap(FakeRepoRemoteSource fake) => ProviderScope(
       child: const MaterialApp(home: SearchScreen()),
     );
 
+Scrollable _mainScroll(WidgetTester tester) => find
+    .byType(Scrollable)
+    .evaluate()
+    .map((e) => e.widget)
+    .whereType<Scrollable>()
+    .firstWhere((s) => s.axis == Axis.vertical);
+
 FakeRepoRemoteSource _offlineFake() => FakeRepoRemoteSource(error: Exception('offline'));
 
 /// 确定性等待：按固定步长推进假时钟，直到 [condition] 成立（与 discover 测试同一套约定）。
@@ -59,17 +66,29 @@ void main() {
     expect(find.text('ruff'), findsWidgets);
   });
 
-  testWidgets('SearchScreen 空输入展示社区求助广场，帮帮TA 弹出演示 toast', (tester) async {
+  testWidgets('搜索结果列表项可滚动到可见区域，不被底部遮挡', (tester) async {
+    await tester.pumpWidget(_wrap(_offlineFake()));
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField), 'ruff');
+    await tester.pump();
+
+    await tester.scrollUntilVisible(find.textContaining('比原生快百倍'), 200.0,
+        scrollable: find.byWidget(_mainScroll(tester)));
+    await tester.pump();
+
+    expect(find.textContaining('比原生快百倍'), findsOneWidget);
+  });
+
+  testWidgets('SearchScreen 空输入展示社区求助广场求助帖，无接演示按钮', (tester) async {
     await tester.pumpWidget(_wrap(_offlineFake()));
     await tester.pump();
 
     expect(find.text('社区求助广场'), findsOneWidget);
-    expect(find.text('帮帮TA'), findsNWidgets(3));
-
-    await tester.tap(find.text('帮帮TA').first);
-    await tester.pump();
-
-    expect(find.text('已接下求助（演示）'), findsOneWidget);
+    expect(find.text('摄影师阿飞'), findsOneWidget);
+    expect(find.text('后端阿凯'), findsOneWidget);
+    expect(find.text('设计小周'), findsOneWidget);
+    expect(find.text('帮帮TA'), findsNothing);
   });
 
   group('远端搜索接入', () {

@@ -280,7 +280,10 @@ void main() {
     expect(AppColors.surfaceSunken, const Color(0xFFECEEF2));
     expect(AppColors.line, const Color(0xFFECEEF2));
     expect(AppColors.lineStrong, const Color(0xFFDDE1E7));
-    expect(AppColors.bgGradient, [const Color(0xFFFFF6F1), const Color(0xFFFFF0F5), const Color(0xFFEAF3FF)]);
+    // Round-8：背景从暖色渐变改为 iOS 浅灰 #F5F5F7（内容层零玻璃）；新增 bg / hairline。
+    expect(AppColors.bgGradient, [const Color(0xFFF5F5F7), const Color(0xFFF5F5F7), const Color(0xFFF5F5F7)]);
+    expect(AppColors.bg, const Color(0xFFF5F5F7));
+    expect(AppColors.hairline, const Color(0xFFE5E5EA));
     expect(AppColors.covers.length, 8);
 
     expect(AppSpacing.xs, 4);
@@ -299,9 +302,11 @@ void main() {
     expect(AppRadius.xxl, 28);
     expect(AppRadius.pill, 999);
 
-    expect(AppShadows.card.first.blurRadius, 18);
-    expect(AppShadows.soft.first.blurRadius, 10);
-    expect(AppShadows.floating.first.blurRadius, 24);
+    // Round-8：内容卡片改发丝级投影（1px 模糊替代 18px 厚灰阴影），仅悬浮层保留柔和投影。
+    expect(AppShadows.hairline.first.blurRadius, 1);
+    expect(AppShadows.card.first.blurRadius, 1);
+    expect(AppShadows.soft.first.blurRadius, 6);
+    expect(AppShadows.floating.first.blurRadius, 20);
     expect(AppShadows.brandGlow.first.blurRadius, 20);
 
     expect(AppTextStyles.hero.fontSize, 30);

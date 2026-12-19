@@ -78,14 +78,16 @@ class _PublishAiScreenState extends ConsumerState<PublishAiScreen> {
 
     // 未配置 LLM：整页空态，不渲染输入框 / 生成按钮 / 任何本地模板结果。
     if (!aiAvailable) {
-      return SubPage( title: 'AI 种草工坊', scroll: true, body: EmptyState(
+      return SubPage( title: 'AI 种草工坊', scroll: true,
+        padding: EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), body: EmptyState(
         emoji: '🤖', title: 'AI 种草工坊未启用',
         description: '在设置里填入你自己的 OpenAI 兼容端点（Base URL / API Key / Model）后，这里才会出现 AI 文案生成',
         action: PrimaryButton(label: '去配置 AI 端点', onTap: () => context.push('/settings')),
       ), );
     }
 
-    return SubPage( title: 'AI 种草工坊', scroll: true, body: col([
+    return SubPage( title: 'AI 种草工坊', scroll: true,
+      padding: EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), body: col([
       if (repo != null && repo.isNotEmpty) TagPill(label: '🔗 $repo', fontSize: 10), card([
         _field(_name, '项目名，如 my-awesome-cli'), vgap(AppSpacing.sm), _field(_desc, '一句话英文 / 中文描述：解决了什么痛点', maxLines: 2), vgap(AppSpacing.sm), _field(_tags, '标签，逗号分隔'), vgap(AppSpacing.md),
         ChipRow<String>(values: _styles, selected: _style, label: (s) => s, onChanged: (v) => setState(() => _style = v)), vgap(AppSpacing.md),

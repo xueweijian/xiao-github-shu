@@ -7,8 +7,10 @@ class AppColors {
   static const Color brand = Color(0xFFFF5A36), brandSoft = Color(0xFFFFF1EC), brandDeep = Color(0xFFE0441F), flame = Color(0xFFFF7A1A), amber = Color(0xFFF5A524), success = Color(0xFF22C55E), successSoft = Color(0xFFE8F8EE), danger = Color(0xFFEF4444), info = Color(0xFF3B82F6), infoSoft = Color(0xFFEAF2FF), purple = Color(0xFF7C5CFF), purpleSoft = Color(0xFFF0ECFF);
   static const Color ink = Color(0xFF14161A), inkSecondary = Color(0xFF5B616E), inkTertiary = Color(0xFF9AA1AD), inkInverse = Color(0xFFFFFFFF);
   static const Color surface = Color(0xFFFFFFFF), surfaceMuted = Color(0xFFF4F5F7), surfaceSunken = Color(0xFFECEEF2), line = Color(0xFFECEEF2), lineStrong = Color(0xFFDDE1E7), overlay = Color(0x8C14161A), scrim = Color(0x6614161A);
+  /// Round-8 iOS 26 风格：全站浅灰底 + 0.5px 发丝线。
+  static const Color bg = Color(0xFFF5F5F7), hairline = Color(0xFFE5E5EA);
 
-  static const List<Color> bgGradient = [Color(0xFFFFF6F1), Color(0xFFFFF0F5), Color(0xFFEAF3FF)];
+  static const List<Color> bgGradient = [Color(0xFFF5F5F7), Color(0xFFF5F5F7), Color(0xFFF5F5F7)];
   static const List<Color> welcomeGradient = [Color(0xFFFFE9E4), Color(0xFFFFF3EC), Color(0xFFE9F2FF)];
   static const List<Color> authGradient = [Color(0xFFEFF7FF), Color(0xFFF3F0FF), Color(0xFFFFF1F3)];
 
@@ -39,24 +41,34 @@ class AppRadius {
 
 class AppShadows {
   AppShadows._();
-  static const List<BoxShadow> card = [BoxShadow(color: Color(0x0F14161A), blurRadius: 18, offset: Offset(0, 6))];
-  static const List<BoxShadow> soft = [BoxShadow(color: Color(0x0A14161A), blurRadius: 10, offset: Offset(0, 2))];
-  static const List<BoxShadow> floating = [BoxShadow(color: Color(0x2414161A), blurRadius: 24, offset: Offset(0, 10))];
+  /// 发丝级投影：1px 模糊 + 0.5px 下偏，替代厚灰阴影。
+  static const List<BoxShadow> hairline = [BoxShadow(color: Color(0x08000000), blurRadius: 1, offset: Offset(0, 0.5))];
+  static const List<BoxShadow> card = hairline;
+  static const List<BoxShadow> soft = [BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 1))];
+  static const List<BoxShadow> floating = [BoxShadow(color: Color(0x14000000), blurRadius: 20, offset: Offset(0, 6))];
   static const List<BoxShadow> brandGlow = [BoxShadow(color: Color(0x40FF5A36), blurRadius: 20, offset: Offset(0, 8))];
 }
 
-/// 字体：中文优先 PingFang SC / Noto Sans CJK，最后回落到 NotoEmoji 轮廓字形（彩色 emoji 在测试环境不支持，用单色轮廓兜底）
+/// 主字体族（Latin / 数字 / 符号）：打包 Roboto（Apache-2.0，见 assets/fonts/Roboto_LICENSE.txt）。
+/// 显式指定主字体，避免无主 fontFamily 时数字/Latin 在回退链末尾落到 NotoEmoji
+/// （其数字 advance 1.27em、且缺 '.' / '%' / 拉丁字母，渲染出超宽空格与数字拆散观感）。
+const String kAppFont = 'Roboto';
+
+/// 字体兜底：中文优先 PingFang SC / Noto Sans CJK，最后回落到 NotoEmoji 轮廓字形（彩色 emoji 在测试环境不支持，用单色轮廓兜底）。
 const List<String> kFontFallback = ['PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', 'Microsoft YaHei', 'NotoEmoji'];
 
 /// 等宽字体族（代码 / JSON / 编辑器正文）：ASCII 走 JetBrainsMono，CJK 与 emoji 回落到 [kFontFallback]。
 const String kMonoFont = 'JetBrainsMono';
 
 TextStyle appText({double size = 14, FontWeight weight = FontWeight.w400, Color color = AppColors.ink, double? height, double? letterSpacing, TextDecoration? decoration}) =>
-    TextStyle(fontSize: size, fontWeight: weight, color: color, height: height ?? 1.35, letterSpacing: letterSpacing, decoration: decoration, fontFamilyFallback: kFontFallback);
+    TextStyle(fontFamily: kAppFont, fontSize: size, fontWeight: weight, color: color, height: height ?? 1.35, letterSpacing: letterSpacing, decoration: decoration, fontFamilyFallback: kFontFallback);
 
 /// 等宽文本样式：代码块 / JSON / 编辑器正文专用，CJK 与 emoji 自动回退到 [kFontFallback]。
 TextStyle monoText({double size = 14, FontWeight weight = FontWeight.w400, Color color = AppColors.ink, double? height, double? letterSpacing, TextDecoration? decoration}) =>
     TextStyle(fontFamily: kMonoFont, fontSize: size, fontWeight: weight, color: color, height: height ?? 1.35, letterSpacing: letterSpacing, decoration: decoration, fontFamilyFallback: kFontFallback);
+
+/// 等宽数字：Star 数 / 涨星胶囊 / 统计块等数字场景，避免位数变化时宽度抖动。
+TextStyle tabular(TextStyle s) => s.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
 class AppTextStyles {
   AppTextStyles._();
@@ -72,12 +84,14 @@ class AppTextStyles {
   static final TextStyle micro = appText(size: 10, weight: FontWeight.w600, height: 1.2, color: AppColors.inkTertiary);
   static final TextStyle label = appText(size: 13, weight: FontWeight.w600, height: 1.3);
   static final TextStyle button = appText(size: 15, weight: FontWeight.w700, height: 1.2);
+  /// 等宽数字样式（Star / 涨星 / 统计数字）。
+  static final TextStyle num = tabular(appText(size: 13, weight: FontWeight.w800));
 }
 
 /// 全局 Material 3 主题：seed 品牌橙，字体兜底 Noto Sans CJK
 ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.brand, brightness: Brightness.light, primary: AppColors.brand, surface: AppColors.surface, onSurface: AppColors.ink);
-  final base = ThemeData(useMaterial3: true, colorScheme: scheme, scaffoldBackgroundColor: AppColors.bgGradient.first, fontFamilyFallback: kFontFallback, splashFactory: InkSparkle.splashFactory);
-  return base.copyWith( textTheme: base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink, fontFamilyFallback: kFontFallback),
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme, scaffoldBackgroundColor: AppColors.bgGradient.first, fontFamily: kAppFont, fontFamilyFallback: kFontFallback, splashFactory: InkSparkle.splashFactory);
+  return base.copyWith( textTheme: base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink, fontFamily: kAppFont, fontFamilyFallback: kFontFallback),
     appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, foregroundColor: AppColors.ink), );
 }

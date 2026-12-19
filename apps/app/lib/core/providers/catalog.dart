@@ -1,10 +1,15 @@
 // 派生数据 providers：页面只读这里，不直接读 seed_data。尾部是远端数据层（dio + retrofit，种子兜底）。
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/fake_remote.dart';
 import '../api/github_api.dart';
+import '../api/github_network_config.dart';
 import '../api/repo_repository.dart';
+import '../data/local_store.dart';
 import '../data/seed_data.dart';
 import '../models/models.dart';
 import '../utils/ranking.dart';
@@ -55,19 +60,104 @@ final blindboxProvider = Provider<Repo>((ref) { final repos = ref.watch(allRepos
 final alternativesCatalogProvider = Provider<List<AlternativeMapping>>((ref) => seedAlternatives);
 
 // ---- 远端数据层（GitHub API 客户端 + BFF 适配 + 种子兜底；迁移路线见 docs/05-data-layer.md）----
-/// Dio 实例：4s 短超时（测试 / 弱网下快速兜底种子，不挂起页面）；统一注入 Accept / User-Agent；`--dart-define=GITUNCLE_GITHUB_TOKEN=xxx` 可携带 Bearer Token。
+const String _networkStoreKey = 'github_network';
+
+/// GitHub 网络配置控制器：运行时设置（LocalStore）> dart-define > 官方默认。
+class GithubNetworkConfigController extends Notifier<GithubNetworkConfig> {
+  @override
+  GithubNetworkConfig build() {
+    final raw = LocalStore.readJson(_networkStoreKey);
+    var runtimeBase = '';
+    var runtimeProxy = '';
+    if (raw is Map) {
+      runtimeBase = '${raw['baseUrl'] ?? ''}';
+      runtimeProxy = '${raw['proxy'] ?? ''}';
+    }
+    return GithubNetworkConfig.resolve(
+      runtimeBaseUrl: runtimeBase,
+      runtimeProxy: runtimeProxy,
+      dartDefineBaseUrl: const String.fromEnvironment('GITHUB_API_BASE_URL'),
+    );
+  }
+
+  void save({required String baseUrl, required String proxy}) {
+    LocalStore.writeJson(_networkStoreKey, {'baseUrl': baseUrl.trim(), 'proxy': proxy.trim()});
+    state = GithubNetworkConfig.resolve(
+      runtimeBaseUrl: baseUrl,
+      runtimeProxy: proxy,
+      dartDefineBaseUrl: const String.fromEnvironment('GITHUB_API_BASE_URL'),
+    );
+  }
+
+  void clear() {
+    LocalStore.writeJson(_networkStoreKey, {'baseUrl': '', 'proxy': ''});
+    state = GithubNetworkConfig.resolve(
+      dartDefineBaseUrl: const String.fromEnvironment('GITHUB_API_BASE_URL'),
+    );
+  }
+}
+
+final githubNetworkConfigProvider =
+    NotifierProvider<GithubNetworkConfigController, GithubNetworkConfig>(GithubNetworkConfigController.new);
+
+/// Dio 实例：4s 短超时（测试 / 弱网下快速兜底种子，不挂起页面）；统一注入 Accept / User-Agent；
+/// `--dart-define=GITUNCLE_GITHUB_TOKEN=xxx` 可携带 Bearer Token。
+///
+/// 代理说明：
+/// - 适配器走 `HttpClient.findProxyFromEnvironment`，读取 `http_proxy` / `https_proxy` / `no_proxy`
+///   环境变量；设置页手填的 `host:port` 优先于环境变量。
+/// - **Android 限制**：Android 系统 WiFi 代理（Settings → Proxy）不会写入 Dart 进程的环境变量，
+///   `Platform.environment` 拿不到；需要经 Platform Channel 读 `Settings.Global.HTTP_PROXY` 后注入，
+///   本版本暂未接入平台通道，Android 上请使用手填代理或环境变量。iOS / 桌面环境变量代理可直接生效。
 final dioProvider = Provider<Dio>((ref) {
+  final config = ref.watch(githubNetworkConfigProvider);
   final dio = Dio(BaseOptions(connectTimeout: const Duration(seconds: 4), receiveTimeout: const Duration(seconds: 4), headers: const {'Accept': 'application/vnd.github+json', 'User-Agent': 'gituncle'}));
+  dio.httpClientAdapter = IOHttpClientAdapter(createHttpClient: () {
+    final client = HttpClient();
+    client.findProxy = (uri) {
+      final manual = config.proxy;
+      if (manual != null && manual.isNotEmpty) return 'PROXY $manual';
+      return HttpClient.findProxyFromEnvironment(uri, environment: Platform.environment);
+    };
+    return client;
+  });
   const token = String.fromEnvironment('GITUNCLE_GITHUB_TOKEN');
   if (token.isNotEmpty) dio.options.headers['Authorization'] = 'Bearer $token';
   dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) { o.headers['Accept'] = 'application/vnd.github+json'; o.headers['User-Agent'] = 'gituncle'; h.next(o); }));
   return dio;
 });
-final githubApiProvider = Provider<GithubApi>((ref) => GithubApi(ref.watch(dioProvider)));
+final githubApiProvider = Provider<GithubApi>((ref) {
+  final baseUrl = ref.watch(githubNetworkConfigProvider).apiBaseUrl;
+  return GithubApi(ref.watch(dioProvider), baseUrl: baseUrl);
+});
 /// 远端数据源：默认真实 GitHub 实现；测试可 override 为 [FakeRepoRemoteSource]。
 final repoRemoteSourceProvider = Provider<RepoRemoteSource>((ref) => GithubRepoRemoteSource(ref.watch(githubApiProvider)));
-/// 仓储：远端优先 + 种子兜底，永不抛异常。
-final repoRepositoryProvider = Provider<RepoRepository>((ref) => RepoRepository(ref.watch(repoRemoteSourceProvider)));
+
+/// 限流快照持有器：仓储层解析响应头写入，[rateLimitProvider] 对外暴露。
+final rateLimitTrackerProvider = Provider<RateLimitTracker>((ref) => RateLimitTracker());
+
+/// 限流快照控制器：state 为 null 表示尚未读到限流头；仓储回调写入。
+class RateLimitController extends Notifier<RateLimitInfo?> {
+  @override
+  RateLimitInfo? build() => null;
+
+  void update(RateLimitInfo info) => state = info;
+
+  void clear() => state = null;
+}
+
+/// 限流快照对外暴露（剩余请求数 + 窗口复位时间）。
+final rateLimitProvider = NotifierProvider<RateLimitController, RateLimitInfo?>(RateLimitController.new);
+
+/// 仓储：远端优先 + 种子兜底，永不抛异常；接入限流 tracker 与缓存 / 退避 / 去重。
+final repoRepositoryProvider = Provider<RepoRepository>((ref) {
+  final tracker = ref.watch(rateLimitTrackerProvider);
+  return RepoRepository(
+    ref.watch(repoRemoteSourceProvider),
+    rateLimitTracker: tracker,
+    onRateLimitUpdate: (info) => ref.read(rateLimitProvider.notifier).update(info),
+  );
+});
 /// 趋势信息流接入点：页面可选 watch。
 final trendingFeedProvider = FutureProvider<RepoFeedResult>((ref) => ref.watch(repoRepositoryProvider).trending());
 /// 热榜数据源：远端成功采用远端 repos；加载中 / 兜底 / 失败回退本地 allRepos（种子，行为与既有 hotProvider 一致）。
@@ -88,11 +178,29 @@ class RepoDetailState {
   bool get isRemote => source == 'remote';
 }
 
+/// 归一化 fullName：小写 + 去空白，用于远端 / 本地同名仓库比对。
+String _normalizeFullName(String s) => s.trim().toLowerCase();
+
+/// 从远端仓库 id（`gh:owner/name`）解析 fullName；解析失败返回 null。
+String? _fullNameFromRepoId(String id) {
+  var candidate = id.startsWith('gh:') ? id.substring(3) : id;
+  final p = candidate.split('/');
+  return p.length == 2 && p[0].isNotEmpty && p[1].isNotEmpty ? candidate : null;
+}
+
 /// 详情远端通路：按 repoId 先在 allRepos 里定位种子 / 已发布仓库的 fullName，再 `fetch` 远端详情。
+/// 远端仓库必须与本地条目归一化 fullName 一致才允许升级，避免同名异仓导致 Star / 简介串台。
 final repoDetailRemoteProvider = FutureProvider.family<RepoFeedResult, String>((ref, repoId) async {
   final seed = ref.watch(allReposProvider).where((r) => r.id == repoId).firstOrNull;
-  final fullName = seed?.fullName ?? repoId;
-  return ref.watch(repoRepositoryProvider).fetch(fullName);
+  final fullName = seed?.fullName ?? _fullNameFromRepoId(repoId) ?? repoId;
+  final feed = await ref.watch(repoRepositoryProvider).fetch(fullName);
+  if (feed.isRemote && seed != null) {
+    final matchesSeed = feed.repos.any((r) => _normalizeFullName(r.fullName) == _normalizeFullName(seed.fullName));
+    if (!matchesSeed) {
+      return RepoFeedResult.seed([seed], reason: '远端仓库与本地条目不一致，保持本地数据');
+    }
+  }
+  return feed;
 });
 
 /// 详情页聚合态：远端成功且非空 → 升级为远端仓库；远端未返回 / 失败 / 超时 / 未找到 → 保持本地种子。

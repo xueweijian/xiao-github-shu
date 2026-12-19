@@ -52,8 +52,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   @override Widget build(BuildContext context) {
     final repo = widget.repoId == null ? null : ref.watch(repoProvider(widget.repoId!));
     return Scaffold(body: GradientBackground(child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AppTopBar(title: '极客灵感', showBack: true, trailing: Semantics(button: true, label: '保存', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _save,
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text('保存', style: AppTextStyles.bodyStrong.copyWith(color: AppColors.brand)))))),
+      AppTopBar(title: '极客灵感', showBack: true),
       Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xxl), children: [ TextField(controller: _title, style: AppTextStyles.h2,
             decoration: const InputDecoration(hintText: '灵感标题', border: InputBorder.none, hintStyle: TextStyle(color: AppColors.inkTertiary))),
           if (repo != null) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: TagPill(label: '🔗 ${repo.fullName}', fontSize: 10)),

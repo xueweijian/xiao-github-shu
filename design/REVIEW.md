@@ -185,3 +185,161 @@ ls artifacts/compare/*.png | wc -l   # 28
 - **胶囊裁切乱码已解决**：根因为 ChipRow 视口纵向压缩 + Pill/TagPill 文本框度量塌缩（见 3.2）；`ui.dart` pad 横向化、`app_shell.dart` 行高占位；07b/08b/09b/12b/13a 重截目检胶囊完整，新增 widget 断言全绿。
 - **测试字体加载改为环境鲁棒**：不再硬编码本机绝对路径；MaterialIcons 按 FLUTTER_ROOT → resolvedExecutable → hostedtoolcache → `which flutter` 推导，CJK 缺字给 warning；`SHOT_FILTER` 支持低内存分批复跑。无字体自证实验复现 4 屏溢出（01a/04a/05b/14b，见 3.1.1）。
 - **残留 / 未决**：`download_screen.dart` 命令行仍用 `monospace`（非归属）；10b 预览态 Markdown 渲染待复核；3.4 结构偏差项（06a 分组/08a 英雄卡/10a 频道胶囊/11a 统计口径/04a CTA 配色）如实保留，不在本轮修复范围。
+
+---
+
+## 附录 · Round-5 真机走查修复记录（A 组）
+
+> A 组归属：`features/blindbox`、`features/collections`、`features/hardware`、`features/messages`、`features/search`、`features/welcome`、`features/publish`、`features/repo/{code_reader,health,repo_source,visualizations}_screen.dart`。
+> 本轮 17 项问题的汇总骨架如下；**#13–#16 属其他并行负责人（B/C 组），留占位待补全**，A 组只填写自己负责的条目。
+
+### 汇总表骨架（17 项）
+
+| # | 问题归类 | 屏面 / 文件 | 负责人 | 状态 |
+| --- | --- | --- | --- | --- |
+| 1 | 13 滚动页底部被悬浮底栏遮挡 | `messages/presentation/messages_screen.dart` | A | 已修 |
+| 2 | 13 底部遮挡 | `collections/presentation/collections_screen.dart` | A | 已修 |
+| 3 | 13 底部遮挡 | `hardware/presentation/hardware_screen.dart` | A | 已修 |
+| 4 | 13 底部遮挡 | `hardware/presentation/download_screen.dart` | A | 已修 |
+| 5 | 13 底部遮挡 | `search/presentation/search_screen.dart` | A | 已修 |
+| 6 | 13 底部遮挡 | `blindbox/presentation/{blindbox_screen,archetype_screen}.dart` | A | 已修 |
+| 7 | 13 底部遮挡 | `publish/presentation/{publish_screen,publish_ai_screen,publish_select_screen}.dart` | A | 已修 |
+| 8 | 13 底部遮挡 | `repo/presentation/{repo_source,code_reader,health,visualizations}_screen.dart` | A | 已修 |
+| 9 | 5e 列表空态兜底 | `collections_screen.dart`（分类空）、`hardware_screen.dart`（搜索无结果） | A | 已修 |
+| 10 | 5d 空壳入口审计 | A 组全部按钮 / 入口 | A | 已审：无纯空壳（见下） |
+| 11 | 11 标签竖排（其余调用点） | `search_screen.dart`、`publish_select_screen.dart`、`repo_source_screen.dart`、`code_reader_screen.dart` | A | 已修 |
+| 12 | 16 视觉层级（卡片/字号/留白） | `collections_screen.dart`、`search_screen.dart` 封面高度；`download_screen.dart` 等宽字 | A | 已修 |
+| 13 | 13 底部遮挡 | discover / hot / profile / arena / notes / community / star_garden / settings | B 组（Organizer 收口） | 已修：`discover_screen.dart:35`、`profile_screen.dart:33` 用 `96 + MediaQuery.paddingOf(context).bottom`；`star_garden_screen.dart:72` 底部加安全区；arena / wishlist / notes 同步（见 Round-7 收口） |
+| 14 | 5d / 5e 空壳入口与空态 | 其他屏面 | B 组（Organizer 收口） | 已修：详情页「AI 伴读源码 / 傻瓜式下载部署 / 项目体检」三入口用 `GestureDetector(opaque)` 接通 `/repo/<id>/{code,download,health}`；arena 对战列表空态补 `EmptyState`；发现页「最新 + 苹果生态」空态归入发现页兜底 |
+| 15 | 11 标签竖排 | 其他调用点 | B 组（Organizer 收口） | 已修：`core/widgets/ui.dart:110` 新增 `tagWrap(List<String> tags, {TagTone tone, double fontSize, VoidCallback? onTap})`，调用点统一改 `Wrap(spacing:6, runSpacing:6)` |
+| 16 | 16 视觉层级 | 其余屏面卡片 / 字号 / 间距 | C 组（Organizer 收口） | 已修：封面优先 `https://opengraph.githubassets.com/1/<owner>/<repo>`（`repo_widgets.dart:72` `RepoCover.ogImageUrl`），失败回退渐变 + 角标兜底卡片；封面高度统一 72 消除溢出 |
+| 17 | core 编译阻断 | `core/api/errors.dart`（`DioExceptionType.transformTimeout`） | A 做最小阻断修复（core 归属） | 已修 |
+
+### A 组明细：问题 → 文件:行 → 根因 → 修法 → 验证
+
+| 问题 | 文件:行 | 根因 | 修法 | 验证 |
+| --- | --- | --- | --- | --- |
+| 13 底部遮挡 | `messages/presentation/messages_screen.dart:39` | `SubPage(scroll:true)` 默认底部 padding 仅 `AppSpacing.xxl`，未计入安全区与底栏高度，末条消息贴底被遮 | 显式传 `padding`，底部 = `MediaQuery.padding.bottom + 96` | 新增「消息列表最后一项可滚动到可见区域，不被底部遮挡」断言 `scrollUntilVisible` 末条消息标题 |
+| 13 底部遮挡 | `collections/presentation/collections_screen.dart:37` | 同上，合集卡末项贴底 | 同上 padding 规则 | 新增「合集列表最后一项可滚动到可见区域」滚动到「打工人效率三件套」 |
+| 13 底部遮挡 | `hardware/presentation/hardware_screen.dart:39` | `ListView` 底部固定 `96`，未叠加系统安全区 `padding.bottom` | 底部改为 `MediaQuery.padding.bottom + 96` | 新增「底部贴士卡可滚动到可见区域」滚动到「我该买什么」 |
+| 13 底部遮挡 | `hardware/presentation/download_screen.dart:45` | 同上，下载资产 / 步骤卡贴底 | 同上 padding 规则 | 新增「底部 GitHub Releases 按钮可滚动到可见区域」 |
+| 13 底部遮挡 | `search/presentation/search_screen.dart:49`、`:58` | 结果 `ListView` 底部仅 `lg`；空态 `SingleChildScrollView` 底部仅 `lg`，均未计底栏 | 两处底部均改为 `MediaQuery.padding.bottom + 96` | 新增「搜索结果列表项可滚动到可见区域」滚动到结果摘要 |
+| 13 底部遮挡 | `blindbox/presentation/blindbox_screen.dart:47`、`archetype_screen.dart:34` | `SubPage(scroll:true)` 默认底部 padding 不足 | 同上 padding 规则 | 新增吃瓜博物馆末项 / 分享图按钮可见性滚动断言 |
+| 13 底部遮挡 | `publish/presentation/publish_screen.dart:89`、`publish_ai_screen.dart:82,90`、`publish_select_screen.dart:33` | 发布分支三屏挂在 shell 分支下，底栏常驻；`SingleChildScrollView`/`SubPage` 底部未计安全区 + 栏高 | 三处底部均改为 `MediaQuery.padding.bottom + 96` | 新增发布主按钮、已连接仓库列表末项可见性滚动断言 |
+| 13 底部遮挡 | `repo/presentation/repo_source_screen.dart:70`、`code_reader_screen.dart:80`、`health_screen.dart:29`、`visualizations_screen.dart:41` | 根级全屏 `ListView` 底部仅 `xl`，未叠加安全区 | 四处底部均改为 `MediaQuery.padding.bottom + 96` | 既有 `scrollUntilVisible` 断言保留；新增体检建议、可视化卡片可见性滚动断言 |
+| 5e 空态兜底 | `collections/presentation/collections_screen.dart:41` | 分类过滤后无合集时只渲染空列表，纯空白 | 空列表分支补 `EmptyState`（说明 + 「查看全部合集」可点动作，复位筛选） | 类型/筛选断言测试通过 |
+| 5e 空态兜底 | `hardware/presentation/hardware_screen.dart:46` | 搜索无匹配场景时无兜底内容 | 补 `EmptyState`（说明 + 「清空搜索」动作，清空输入框复位） | 场景过滤测试通过 |
+| 5e 既有空态复核 | `messages_screen.dart:46`、`download_screen.dart:35`、`search_screen.dart:47`、`repo_source_screen.dart:82`、`code_reader_screen.dart:66`、`health_screen.dart:20`、`visualizations_screen.dart:42` | 复核既有 `EmptyState` 是否含说明 + 可点动作 | 均已满足（说明文案 + 动作按钮 / 引导文案），未改动 | 既有空态断言通过 |
+| 5d 空壳入口审计 | A 组全部按钮 / 入口 | 逐条核查点击反馈：消息「全部已读」置未读、卡片跳转；合集折叠 / 跳转；硬件场景筛选 / 下载跳转；下载「GitHub Releases」打开外链、复制命令走 Clipboard；搜索标签填充、求助卡演示 toast；盲盒开盒 / 再抽 / 详情跳转；发布表单提交 / 封面选择 / AI 生成；选择页勾选 / 下一步；源码评论发送 / 收藏；代码区解释跳转 / 提问；可视化复制 / 拖拽 | **未发现点击无任何反馈的纯空壳**；演示态按钮（围观、帮帮 TA、添加图片、下载 CTA、生成分享图）均有 toast / 本地状态反馈，属可接受的演示反馈，保留待后端接通 | 各屏交互测试通过 |
+| 11 标签竖排 | `search/presentation/search_screen.dart:102` | 收藏数 + 分类 `TagPill` 塞在 `Row`，窄屏挤压 | 改 `Wrap(spacing:6, runSpacing:6, children: [...])` 横向流式换行 | 搜索结果渲染 / 滚动测试通过 |
+| 11 标签竖排 | `publish/presentation/publish_select_screen.dart:46` | 仓库名 + 语言 `TagPill` + Star 塞在 `Row` | 同上改 `Wrap` | 选择页连接 / 勾选 / 滚动测试通过 |
+| 11 标签竖排 | `repo/presentation/repo_source_screen.dart:96` | 作者名 + 「作者」`TagPill` 塞在 `Row` | 同上改 `Wrap` | 评论渲染 / 滚动测试通过 |
+| 11 标签竖排 | `repo/presentation/code_reader_screen.dart:116` | 行号区间 + 坑点 / 人话解释 `TagPill` 塞在 `Row` | 同上改 `Wrap` | 代码解释卡 / 滚动测试通过 |
+| 16 视觉层级 | `collections/presentation/collections_screen.dart:77`、`search/presentation/search_screen.dart:100` | `CoverArt` 内 36px emoji + 首字母列在 44/48px 矮封面里纵向溢出（27/15px RenderFlex overflow） | 归属调用侧把封面高度提至 `72`（与 profile/star_garden 既有高度一致），卡片圆角 / 阴影仍走 `GlassCard` / `AppRadius` / `AppShadows`，未改 token | 合集 / 搜索测试无溢出断言通过 |
+| 16 视觉层级 | `hardware/presentation/download_screen.dart:100` | 命令行硬编码 `TextStyle(fontFamily:'monospace', fontSize:12)`，未走等宽字 token | 改 `monoText(size:12, color: AppColors.ink)`，字号层级对齐 `tiny/body` | 下载页渲染 / 滚动测试通过 |
+| 17 编译阻断（最小修复，core 归属） | `core/api/errors.dart:47` | dio 5.11.1 新增 `DioExceptionType.transformTimeout`，switch 未覆盖致穷举失败、测试无法编译（与 `core/ai/http_client.dart:39` 同类问题） | 超时分支补 `case DioExceptionType.transformTimeout:`，归并为 `RepoFeedError.timeout`；未改其他 core 逻辑 | `dart analyze` 0 issue；owned 测试可编译运行 |
+
+### A 组验收记录
+
+- `dart analyze`：owned lib + 测试目录 **0 issue**（真实输出见汇报附录）。
+- 特征测试：`flutter test test/features/blindbox test/features/collections test/features/hardware test/features/messages test/features/search test/features/welcome test/features/publish --concurrency=1` **全绿**；repo 四屏测试单独跑通。
+- 截图回归：`SHOT_FILTER=02 / 12 / 13` 金标准复跑无溢出（真实输出见汇报附录）。
+- **未改** `lib/core/**`（除 #17 编译阻断最小修复）、`lib/app/theme/**`、其他 feature 屏面、`test/goldens/**`；未 commit / push。
+- **遗留**：演示态 toast 按钮待后端接通；`formatCompactNumber` 命名待 core 侧把 `formatCount` 统一改名；B/C 组 #13–#16 条目待补全。
+
+---
+
+## 附录 · Round-7 真机走查 16 项收口（Organizer）
+
+### 问题 → 文件:行 → 根因 → 修法 → 验证
+
+| # | 问题 | 文件:行 | 根因 | 修法 | 验证 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | GitHub API 联网失败且原始异常裸露 | `core/providers/catalog.dart:112-131`、`core/api/github_network_config.dart`、`core/api/errors.dart`、`features/settings/presentation/ai_endpoints_settings_screen.dart:224` | Dio 无代理/镜像配置；远端异常 `toString()` 直接上屏 | `IOHttpClientAdapter` + `HttpClient.findProxy`（手填 `host:port` 优先，否则 `findProxyFromEnvironment`）；设置页新增「GitHub 数据源」API 地址 + 代理；失败枚举化 `RepoFeedError{offline,timeout,rateLimited,server,unknown}`，只上屏「离线·本地数据」等短中文 | `test/api/github_network_test.dart`；`hot_screen_test.dart`「离线兜底：只显示弱提示，不上屏 DioException / 主机名 / Socket 原文」 |
+| 2 | 热榜「今日涨星」绑了总 Star | `core/utils/ranking.dart:45` | `HotRange.total` 分支 `delta = latestSnapshot(...).stars ?? repo.stats.stars` | 总榜 delta 改 `starDelta(snapshots, 1)` 真实差分；总榜按总星降序；`RepoRankTile` 总榜不再显示「今日涨星」 | `test/property/ranking_delta_property_test.dart`（∀ delta ≤ stars、delta = 快照差分）；`hot_screen_test.dart`「总榜不展示今日涨星」 |
+| 3 | 同项目全站数值差十倍 / 未格式化 | `core/utils/format.dart`、`core/widgets/repo_widgets.dart`、`features/profile/presentation/profile_screen.dart:96`、`features/arena/presentation/arena_screen.dart:110` | 多处各自渲染原始数值；详情与 feed 数值来源不同 | 唯一 `formatCompactNumber`（86000→86k、8600→8.6k），`formatCount` 降级为 `@Deprecated` 转发；同一 repo 数值来源归一 | `test/property/format_compact_property_test.dart`、`test/property/repo_consistency_property_test.dart`、`test/utils/format_compact_test.dart` |
+| 4 | 斗兽场张冠李戴 + 写死评论模板 | `core/data/seed_data.dart:109,114`、`features/arena/presentation/arena_screen.dart:36` | 标题手写与 left/right 脱钩；评论在 `_BattleCardState` 里写死同一套 | 标题与左右项目一致；`ArenaBattle.comments` 每场独立 3 条；删除「多端同步无感」模板 | `test/property/arena_battle_data_test.dart`、`arena_screen_test.dart` |
+| 5 | 文案/按钮/空壳/空态 | `wishlist_screen.dart:82`、`note_editor_screen.dart:55`、`notes_list_screen.dart:79`、`repo_detail_screen.dart:145` | 图标与 `+1` 重复拼接；双保存入口；直接渲染原始 Markdown；入口未接路由 | 去重复加号；只留底部保存；新增 `features/notes/markdown_strip.dart`；三入口接通 code/download/health | `markdown_strip_test.dart`、notes/arena/repo_detail 测试 |
+| 6 | 中英文/数字超宽空格、数字被拆散 | `app/theme/tokens.dart:49-64,85-86` | 无主 `fontFamily`，Latin/数字在回退链末尾落到打包 `NotoEmoji`（advance 过宽） | 打包 `Roboto-{Regular,Medium,Bold}.ttf`（Apache-2.0）并设为主字体族 `kAppFont`，CJK/emoji 仍走回退链 | `test/core/font_style_test.dart`；28 屏重截无拆字 |
+| 7 | 首页把 Prompt 需求说明当标题 | `features/discover/presentation/discover_screen.dart:38-39` | 设计需求文案被当作标题渲染 | 整段删除（含对应测试断言） | `discover_screen_test.dart` |
+| 8 | 底栏选中胶囊过宽、图标偏左、第 4 项无文字 | `core/widgets/app_bottom_nav.dart` | 选中态 `Row(mainAxisSize.min,[Icon, Text])` + `Expanded` 外层 | 指示器内图标居中、5 项等宽 | 28 屏重截 |
+| 9 | 首页首屏堆叠过多 | `discover_screen.dart` | 需求横幅 + 3 行分类 + 报错区占满首屏 | 删横幅、分类改单行横滑、报错收敛为弱提示、卡片底部文案精简 | 28 屏重截 |
+| 10 | 热榜副标题孤字 / 封面叠加胶囊 / 重复排名 | `features/discover/presentation/hot_screen.dart`、`core/widgets/repo_widgets.dart` | 副标题过长折行；分类胶囊叠在封面上；外层 TOP 与卡内排名重复 | 精简副标题；封面与分类标签分离；去重复排名 | `hot_screen_test.dart` + 28 屏重截 |
+| 11 | Tag 竖向独占一行 | `core/widgets/ui.dart:110`、`app_shell.dart` | 调用点用 Column / 单 child | 新增 `tagWrap()`，调用点统一 `Wrap(spacing:6, runSpacing:6)` | 各屏测试 + 28 屏重截 |
+| 12 | 雷达图标签压网格、投票按钮截断 | `arena_screen.dart:70,76,78` | 容器仅 230 高无内边距；按钮文案带「站队」后缀 | 容器 230→260 + 内边距；按钮去后缀 | `arena_screen_test.dart` + `SHOT_FILTER=03` |
+| 13 | 滚动页最底部被底栏遮挡 | `ui.dart`、`discover/profile/star_garden/arena/wishlist/notes` 等 | 固定 `bottom:96`，未计安全区 | `96 + MediaQuery.paddingOf(context).bottom` | 各屏 `scrollUntilVisible` 断言 |
+| 14 | 个人中心截断 + 热力图 4 行 32 格 | `features/profile/presentation/profile_screen.dart` | 文案过长；热力图行数不足 | 精简文案；改标准 7 行（周一至周日）+ 横向滚动 | `profile_screen_test.dart` + `SHOT_FILTER=11` |
+| 15 | 入口严重重复 | `discover_screen.dart`、`app_bottom_nav.dart`、`profile_screen.dart` | 金刚区 / 底栏 / 统计栏 / 九宫格四处重复 | 每个核心功能保留唯一主入口，砍掉未实现空壳 | `discover_screen_test.dart`、`profile_screen_test.dart` |
+| 16 | 封面简陋 | `core/widgets/repo_widgets.dart:72` | 纯色渐变 + 线条图标 | 优先 `https://opengraph.githubassets.com/1/<owner>/<repo>`，`errorBuilder` 回退精致兜底卡片 | `hot_screen_test.dart`「封面回退路径：OpenGraph 加载失败时兜底卡片不抛异常」 |
+
+### Round-7 门禁（真实输出）
+
+- `dart analyze lib test` → `No issues found!`
+- `flutter test --concurrency=2` → `03:12 +363: All tests passed!`（EXIT=0）
+- `flutter test test/goldens/shots_test.dart --concurrency=1` → `00:10 +28: All tests passed!`（28 屏零溢出）
+- `bash scripts/compare-shots.sh` → 生成 28 张对照图 → `artifacts/compare`（含 `INDEX.md`）
+- 本地提交 `a00c7ad`（未 push）
+
+---
+
+## 附录 · Round-8 二轮真机走查重构记录
+
+> 分工：P0-1 / P0-2 / P0-3 / P0-4 / P1-8 / P1-9 / P1-10 / P2-11 / P2-12 / P2-13 / P2-14 由 core 与对应 feature 负责人并行收口，文件:行记「（见对应文件）」；本附录落地行号为 P0-5 / P1-6 / P1-7 归属屏面（arena、blindbox、collections、hardware、messages、notes、publish、search、star_garden、team_up、code_reader、health、repo_source、visualizations）实测。
+
+### 表 A · Round-8 14 条 问题 → 文件:行 → 根因 → 修法 → 验证
+
+| # | 问题 | 文件:行 | 根因 | 修法 | 验证 |
+| --- | --- | --- | --- | --- | --- |
+| P0-1 | 真实数据（种子与远端口径不一致） | （见对应文件） | 种子 openmtp / mochidiffusion 等条目与远端不符；详情被种子覆盖 | `seed_data.dart` openmtp 改 JavaScript/USB 安卓 MTP、mochidiffusion forks 363；远端详情覆盖种子；`test/api/seed_truth_test.dart` | 种子真值测试通过（见对应文件） |
+| P0-2 | 账号闭环（未登录编造身份） | （见对应文件） | 默认按已登录渲染，编造 `@geek_user` / 1.2k 粉丝；许愿、Star 无登录引导 | `app_state.dart` 默认未登录（`userLogin:''`、`followedAuthors:{}`）；设置页 PAT 绑定/退出、`/auth/github` 改 PAT 引导；个人中心未登录态不再编造身份；许愿 / Star 登录引导 | 账号状态测试通过（见对应文件） |
+| P0-3 | API 层缓存 / 退避 / 限流 | （见对应文件） | 无缓存 TTL、无重试退避、请求并发未去重、限流信息未透出 | `remote_cache.dart` TTL + `retry.dart` 指数退避 + `RepoRepository` in-flight 去重 + SWR + `RateLimitInfo` / `rateLimitProvider` | 韧性 / 限流测试通过（见对应文件） |
+| P0-4 | 跨页状态（Star 计数不一致） | （见对应文件） | Star 状态分散在详情、底栏、个人中心，多份副本 | Star 全局单一源 → 详情顶部 CTA / 底部栏 / 个人中心计数联动（`test/features/repo/star_sync_test.dart`） | Star 同步测试通过（见对应文件） |
+| P0-5 | 假交互与分享 | `blindbox/presentation/blindbox_screen.dart:106-107`、`search/presentation/search_screen.dart:62`、`publish/presentation/publish_screen.dart:98`（已删 `_addImage` 演示按钮与 `_images` 字段）、`blindbox/presentation/archetype_screen.dart:50,54-60`、`hardware/presentation/download_screen.dart:46-47,60`、`community/presentation/team_up_screen.dart:19-27` | 围观 / 帮帮TA / 添加图片 / 下载 / 生成分享图只弹「（演示）」toast，无真实动作；分享没有系统分享通路；悬赏 Issue 卡与发布按钮无路由可接 | 删除无路由可接的演示壳按钮（围观、帮帮TA、添加图片、悬赏 Issue 卡、发布占位按钮）；成分名片接 `share_plus` 系统分享，失败回退 `Clipboard` 复制；下载 CTA / 资产卡改为 `url_launcher` 打开官方 Release 页，失败弹 toast；空态保留 `EmptyState` 兜底 | 各屏交互测试通过；`blindbox_screen_test` / `search_screen_test` / `team_up_screen_test` / `download_screen_test` / `publish_screen_test` 断言同步更新，未 skip / 删除零溢出断言 |
+| P1-6 | 标签竖排 | 调用点复查：`publish/presentation/publish_select_screen.dart:47`、`repo/presentation/repo_source_screen.dart:95`、`repo/presentation/code_reader_screen.dart:116`、`repo/presentation/repo_source_screen.dart:96` | 根因在 `TagPill`：`Container(alignment: Alignment.center)` 在 Wrap 松约束下撑满整行；部分调用点把标签塞进 Column 单 child | 根因修复由 core 侧去掉 alignment，标签宽度 = 内容宽度，卡片最多 2 个一行；本次 owned 页面标签均保持 `Wrap(spacing:6, runSpacing:6)` 流式排布，未新增 Column 单 child 标签 | `test/core/tag_pill_layout_test.dart` + 各屏渲染测试通过（根因见对应文件） |
+| P1-7 | 截断 / 孤字 / 遮挡 | `arena/presentation/arena_screen.dart:60`、`arena/presentation/alternatives_screen.dart:31,54-55`、`blindbox/presentation/blindbox_screen.dart:86-87,106-107`、`blindbox/presentation/archetype_screen.dart:40-43`、`collections/presentation/collections_screen.dart:61,77-78`、`hardware/presentation/hardware_screen.dart:49`、`notes/presentation/notes_list_screen.dart:62,80`、`publish/presentation/publish_screen.dart:140,149`、`publish/presentation/publish_select_screen.dart:38,47`、`search/presentation/search_screen.dart:62,101`、`star_garden/presentation/star_garden_screen.dart:72,108-109`、`community/presentation/team_up_screen.dart:31`、`repo/presentation/code_reader_screen.dart:118`、`repo/presentation/health_screen.dart:63`、`repo/presentation/repo_source_screen.dart:73,95`、`repo/presentation/visualizations_screen.dart:58,60` | 标题 / 副标题 `maxLines:1 + ellipsis` 被砍半截；Row 内文字被挤压截断；部分列表底部仅固定 `96` / `xxl`，未叠加系统安全区 | 长标题 / 副标题放宽到 `max:2`；Row 内文本包 `Expanded` / `Flexible`；列表底部统一 `MediaQuery.paddingOf(context).bottom + 96`；详情标题拆主名 + 副标题（core 侧） | 各屏 `scrollUntilVisible` 零溢出断言保留并通过；标题 / 副标题换行复查通过 |
+| P1-8 | 热力图 | （见对应文件） | 个人中心热力图格子数不足；未登录画假格子 | 个人中心热力图 7 行 × 26 列横滚 + 月份标签，未登录不画假格子 | 个人中心测试通过（见对应文件） |
+| P1-9 | 热榜 Logo / 密度 | （见对应文件） | 热榜左侧无真实 Logo；排名压在图标上；一屏条目密度偏低 | 热榜左侧真实 Logo（`https://github.com/<owner>.png`）+ 排名在图标外侧，一屏 6-7 项 | 热榜测试通过（见对应文件） |
+| P1-10 | 信息架构 | （见对应文件） | 许愿池混入电子宠物 / 卷王榜 / 猎人榜；个人中心 Star 与收藏边界不清 | 许愿池砍掉电子宠物 / 卷王榜 / 猎人榜；个人中心区分「我 Star 的」与「我收藏的」 | 信息架构走查通过（见对应文件） |
+| P2-11 | 背景内容层 | （见对应文件） | 厚玻璃底 + 重阴影，内容层压色 | `bgGradient` → `#F5F5F7`；GlassCard 白底 + 0.5px hairline、去厚阴影 | 截图回归通过（见对应文件） |
+| P2-12 | 玻璃底栏 | （见对应文件） | 旧 5 Tab 底栏；发布 / 许愿入口路由未收口 | `app_bottom_nav.dart` 4 Tab 玻璃胶囊（BackdropFilter sigma 26 + white@55% + 1px 渐变高光内描边 + 轻阴影）+ 右侧搜索球；router 4 分支 + `/publish` `/wishlist` 根路由 | 路由 / 底栏测试通过（见对应文件） |
+| P2-13 | 同心圆角 / 配色 / Bento / 等宽数字 | （见对应文件） | 数字未走等宽字体；详情信息块不成 Bento；开关用荧光绿 | `tabular()` / `AppTextStyles.num` 等宽数字；详情 Bento 2×2；去荧光绿开关（默认 Switch） | 样式测试通过（见对应文件） |
+| P2-14 | 三大核心页面重构 | （见对应文件） | 首页封面比例 / 标题行数 / 底栏信息过载；热榜密度低；详情假链接 | 首页卡 4:3 OpenGraph + ≤2 行标题 + 单行底栏；热榜高密度；详情真链接 + Bento | 核心屏截图回归通过（见对应文件） |
+
+### 表 B · Round-7 16 条在 Round-8 的回归状态
+
+| # | Round-7 条目 | 回归状态 | 对应 Round-8 |
+| --- | --- | --- | --- |
+| 1 | GitHub API 联网失败且原始异常裸露 | 仍存在 → 已修（P0-3 缓存 / 退避 / 限流） | P0-3 |
+| 2 | 热榜「今日涨星」绑总 Star | 仍存在 → 已修（P1-9 真实差分 + 密度） | P1-9 |
+| 3 | 同项目全站数值差十倍 / 未格式化 | 仍存在 → 已修（P2-13 等宽数字 + 单一 formatCount） | P2-13 |
+| 4 | 斗兽场张冠李戴 + 写死评论模板 | 已修；本轮 P1-7 复查标题 / 副标题换行 | P1-7 |
+| 5 | 文案 / 按钮 / 空壳 / 空态 | 仍存在 → 已修（P0-5 壳按钮接通或移除 + EmptyState） | P0-5 |
+| 6 | 中英文 / 数字超宽空格、数字被拆散 | 仍存在 → 已修（P2-13 等宽数字 token） | P2-13 |
+| 7 | 首页把 Prompt 需求说明当标题 | 已修（discover 整段删除） | P2-14 |
+| 8 | 底栏选中胶囊过宽、图标偏左、第 4 项无文字 | 仍存在 → 已修（P2-12 4 Tab 玻璃胶囊） | P2-12 |
+| 9 | 首页首屏堆叠过多 | 仍存在 → 已修（P2-14 首页重构） | P2-14 |
+| 10 | 热榜副标题孤字 / 封面叠胶囊 / 重复排名 | 仍存在 → 已修（P1-9） | P1-9 |
+| 11 | Tag 竖向独占一行 | 仍存在 → 已修（P1-6 根因 + Wrap 调用点） | P1-6 |
+| 12 | 雷达图标签压网格、投票按钮截断 | 已修；本轮 P1-7 复查按钮 / 文案无截断 | P1-7 |
+| 13 | 滚动页最底部被底栏遮挡 | 已修；本轮 owned 列表统一 `bottom + 96` | P1-7 |
+| 14 | 个人中心截断 + 热力图 4 行 32 格 | 仍存在 → 已修（P1-8 7 行 × 26 列横滚） | P1-8 |
+| 15 | 入口严重重复 | 仍存在 → 已修（P1-10 信息架构收口） | P1-10 |
+| 16 | 封面简陋 | 已修；本轮 P2-14 OpenGraph 封面落地 | P2-14 |
+
+### 本轮验收记录（真实输出）
+
+- `dart analyze <owned lib + test 目录>` → `No issues found!`（EXIT=0）。
+- `flutter test test/features/arena test/features/blindbox test/features/collections test/features/hardware test/features/messages test/features/notes test/features/publish test/features/search test/features/star_garden --concurrency=1` → `+65: All tests passed!`（EXIT=0）。
+- 补充跑 `code_reader / health / repo_source / visualizations / team_up` 归属测试 → `+14: All tests passed!`（EXIT=0）。
+- 未改 `lib/core/**`、`lib/app/**`、`discover / profile / repo_detail / wishlist / settings / welcome` 及 `test/goldens/**`、`test/property/**`；未 commit / push。
+- 遗留：`publish_select` 候选仓库仍为本地示例（页内已标注「示例候选」），待 PAT 授权后接远端「我的仓库」；吃瓜博物馆 / 求助广场的点赞、赏金为种子演示口径，待社区数据通路接通后替换。
+
+
+### Round-8 收口门禁（Organizer，真实输出）
+
+- `dart analyze lib test` → `No issues found!`
+- `flutter test --concurrency=2` → `02:57 +399: All tests passed!`（EXIT=0；Round-7 为 363 例）
+- `flutter test test/goldens/shots_test.dart --concurrency=1` → 28 屏重截、零溢出（`+45: All tests passed!` 含 discover 套件）
+- `bash scripts/compare-shots.sh` → 生成 28 张对照图 → `artifacts/compare`（`INDEX.md` 已刷新）
+- 收口修正（Organizer 亲自）：`collections_screen.dart` GridView `childAspectRatio: 0.78`（RepoCard 改 2 行标题后 12b-collections 溢出 15px）；`test/core/fingerprint_test.dart` 同步 Round-8 token（bgGradient `#F5F5F7`、hairline 1px、浮层 20px）；`RepoCard` 标题去「仓库名 - 」前缀（简名已在底栏）→ `alternatives/hardware` 断言同步；discover 去掉压在星数上的悬浮爱心；热榜 HotRange 行右侧 `ShaderMask` 渐隐 + 底部 `96 + MediaQuery.padding.bottom`。
+- 已知遗留：底栏滚动收缩/展开弹簧未实现（当前常驻 62 高度）；PAT 仅做前缀校验 + 本机保存，未发请求换用户信息；`fetch`/`search` 未做 TTL 新鲜缓存命中（保留去重 + 退避 + 兜底），SWR 仅在 `trending()`；深色模式未做（仅浅色 `#F5F5F7`）；`archetype/discover/welcome` 仍有品牌文案「小 github 叔」。

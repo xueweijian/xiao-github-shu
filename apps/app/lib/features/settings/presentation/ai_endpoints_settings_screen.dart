@@ -10,6 +10,9 @@ import '../../../core/ai/cover_provider.dart';
 import '../../../core/ai/http_client.dart';
 import '../../../core/ai/llm_client.dart';
 import '../../../core/ai/providers.dart';
+import '../../../core/api/github_network_config.dart';
+import '../../../core/providers/app_state.dart';
+import '../../../core/providers/catalog.dart';
 import '../../../core/widgets/app_shell.dart';
 import '../../../core/widgets/ui.dart';
 
@@ -40,10 +43,15 @@ class _AiEndpointsSettingsScreenState extends ConsumerState<AiEndpointsSettingsS
   late final TextEditingController _imageUrl;
   late final TextEditingController _imageKey;
   late final TextEditingController _imageModel;
+  late final TextEditingController _githubUrl;
+  late final TextEditingController _githubProxy;
+  late final TextEditingController _accountLogin;
+  late final TextEditingController _accountPat;
 
   ImageProviderKind _imageProvider = ImageProviderKind.pollinations;
   bool _obscureLlmKey = true;
   bool _obscureImageKey = true;
+  bool _obscurePat = true;
   bool _testingLlm = false;
   bool _testingImage = false;
 
@@ -58,6 +66,12 @@ class _AiEndpointsSettingsScreenState extends ConsumerState<AiEndpointsSettingsS
     _imageKey = TextEditingController(text: settings.image.apiKey);
     _imageModel = TextEditingController(text: settings.image.model);
     _imageProvider = settings.imageProvider;
+    final github = ref.read(githubNetworkConfigProvider);
+    _githubUrl = TextEditingController(text: github.apiBaseUrl == kDefaultGithubApiBaseUrl ? '' : github.apiBaseUrl);
+    _githubProxy = TextEditingController(text: github.proxy ?? '');
+    final account = ref.read(appStateProvider);
+    _accountLogin = TextEditingController(text: account.userLogin);
+    _accountPat = TextEditingController(text: account.githubPat);
   }
 
   @override
@@ -68,6 +82,10 @@ class _AiEndpointsSettingsScreenState extends ConsumerState<AiEndpointsSettingsS
     _imageUrl.dispose();
     _imageKey.dispose();
     _imageModel.dispose();
+    _githubUrl.dispose();
+    _githubProxy.dispose();
+    _accountLogin.dispose();
+    _accountPat.dispose();
     super.dispose();
   }
 
@@ -118,6 +136,46 @@ class _AiEndpointsSettingsScreenState extends ConsumerState<AiEndpointsSettingsS
     _imageModel.text = settings.image.model;
     if (!mounted) return;
     toast(context, '已清除自备生图端点配置');
+  }
+
+  void _saveGithub() {
+    ref.read(githubNetworkConfigProvider.notifier).save(
+          baseUrl: _githubUrl.text,
+          proxy: _githubProxy.text,
+        );
+    if (!mounted) return;
+    toast(context, 'GitHub 数据源配置已保存到本机');
+  }
+
+  void _clearGithub() {
+    ref.read(githubNetworkConfigProvider.notifier).clear();
+    final github = ref.read(githubNetworkConfigProvider);
+    _githubUrl.text = github.apiBaseUrl == kDefaultGithubApiBaseUrl ? '' : github.apiBaseUrl;
+    _githubProxy.text = github.proxy ?? '';
+    if (!mounted) return;
+    toast(context, '已清除 GitHub 运行时配置');
+  }
+
+  bool _isValidPat(String pat) => pat.startsWith('ghp_') || pat.startsWith('github_pat_');
+
+  void _saveAccount() {
+    final pat = _accountPat.text.trim();
+    final login = _accountLogin.text.trim();
+    if (pat.isEmpty || !_isValidPat(pat)) {
+      toast(context, '无效的 Personal Access Token（需 ghp_ / github_pat_ 前缀）');
+      return;
+    }
+    ref.read(appStateProvider.notifier).loginWithPat(login: login.isEmpty ? 'github-user' : login, pat: pat);
+    if (!mounted) return;
+    toast(context, '已绑定 GitHub（密钥仅存本机）');
+  }
+
+  void _logoutAccount() {
+    ref.read(appStateProvider.notifier).logoutGithub();
+    _accountLogin.clear();
+    _accountPat.clear();
+    if (!mounted) return;
+    toast(context, '已退出登录');
   }
 
   Future<void> _testLlm() async {
@@ -173,10 +231,13 @@ class _AiEndpointsSettingsScreenState extends ConsumerState<AiEndpointsSettingsS
   Widget build(BuildContext context) {
     final notifier = ref.read(aiSettingsProvider.notifier);
     final useOpenAi = _imageProvider == ImageProviderKind.openAi;
+    final account = ref.watch(appStateProvider);
     return SubPage(
       title: 'AI 端点设置',
       scroll: true,
       body: col([
+        _accountCard(account),
+        vgap(AppSpacing.md),
         card([
           row([
             const Text('🔒', style: TextStyle(fontSize: 16)),
@@ -188,8 +249,72 @@ class _AiEndpointsSettingsScreenState extends ConsumerState<AiEndpointsSettingsS
         _llmCard(notifier),
         vgap(AppSpacing.md),
         _imageCard(notifier, useOpenAi: useOpenAi),
+        vgap(AppSpacing.md),
+        _githubCard(),
       ]),
     );
+  }
+
+  Widget _accountCard(AppState account) {
+    final logged = account.isLoggedIn;
+    return card([
+      row([
+        et('GitHub 账号', AppTextStyles.h3),
+        TagPill(label: logged ? '@${account.userLogin}' : '未登录', tone: logged ? TagTone.success : TagTone.neutral, fontSize: 10),
+      ]),
+      vgap(AppSpacing.sm),
+      hint('密钥仅保存在本机，不上传服务器，也不会写入日志；退出登录后即从本机清除。'),
+      vgap(AppSpacing.sm),
+      _field(_accountLogin, 'GitHub 用户名，如 octocat'),
+      vgap(AppSpacing.sm),
+      TextField(
+        controller: _accountPat,
+        obscureText: _obscurePat,
+        decoration: InputDecoration(
+          hintText: 'github_pat_xxx 或 ghp_xxx',
+          border: const OutlineInputBorder(borderRadius: AppRadius.input, borderSide: BorderSide(color: AppColors.line)),
+          filled: true,
+          fillColor: AppColors.surface,
+          hintStyle: const TextStyle(color: AppColors.inkTertiary),
+          suffixIcon: IconButton(
+            icon: Icon(_obscurePat ? Icons.visibility_rounded : Icons.visibility_off_rounded, size: 20),
+            onPressed: () => setState(() => _obscurePat = !_obscurePat),
+          ),
+        ),
+      ),
+      vgap(AppSpacing.md),
+      row([
+        Expanded(child: PrimaryButton(label: '保存并绑定', icon: Icons.link_rounded, onTap: _saveAccount, height: 42, expand: false)),
+        if (logged) ...[
+          hgap(AppSpacing.sm),
+          Pill(label: '退出登录', icon: Icons.logout_rounded, onTap: _logoutAccount),
+        ],
+      ]),
+    ]);
+  }
+
+  Widget _githubCard() {
+    return card([
+      row([
+        et('GitHub 数据源', AppTextStyles.h3),
+        const TagPill(label: '镜像 / 代理', tone: TagTone.info, fontSize: 10),
+      ]),
+      vgap(AppSpacing.sm),
+      hint('地址留空走官方默认；代理 host:port，留空读环境变量（Android 系统代理本版本不自动读取）。'),
+      vgap(AppSpacing.sm),
+      Row(children: [
+        Expanded(flex: 3, child: _field(_githubUrl, 'API 地址，如 https://api.github.com')),
+        hgap(AppSpacing.sm),
+        Expanded(flex: 2, child: _field(_githubProxy, '代理 host:port（可选）')),
+      ]),
+      vgap(AppSpacing.sm),
+      row([
+        const Spacer(),
+        Pill(label: '保存 GitHub', icon: Icons.save_rounded, onTap: _saveGithub),
+        hgap(AppSpacing.sm),
+        Pill(label: '清除 GitHub', icon: Icons.delete_outline_rounded, onTap: _clearGithub),
+      ]),
+    ]);
   }
 
   Widget _llmCard(AiSettingsController notifier) {

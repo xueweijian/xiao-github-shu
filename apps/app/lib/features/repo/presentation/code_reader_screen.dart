@@ -77,7 +77,7 @@ class _CodeReaderScreenState extends ConsumerState<CodeReaderScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page), itemCount: files.length, separatorBuilder: (_, _) => hgap(),
         itemBuilder: (context, i) => Pill(label: files[i].path, selected: i == _fileIndex, onTap: () => setState(() {
           _fileIndex = i; _activeExplanation = null;
-        })), )), Expanded(child: ListView( padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xl), children: [
+        })), )), Expanded(child: ListView( padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), children: [
           card([row([Text('🤖', style: AppTextStyles.h3), hgap(AppSpacing.xs), et('AI 一句话总结', AppTextStyles.h3)]), vgap(), t(oneLiner, AppTextStyles.body, max: 3)]), vgap(AppSpacing.md),
           GlassCard(padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm), child: col([
             Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg), child: t(file.summary, AppTextStyles.small, max: 2)), vgap(), for (var i = 0; i < lines.length; i++)
@@ -113,9 +113,9 @@ class _ExplanationCard extends StatelessWidget {
 
   @override Widget build(BuildContext context) {
     return Padding( padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Semantics(button: true, label: '代码解释：${explanation.plainText}', selected: active,
-        child: GlassCard(onTap: onTap, color: active ? AppColors.brandSoft : null, child: col([ row([ TagPill(label: 'L${explanation.startLine}–${explanation.endLine}', tone: TagTone.neutral), hgap(),
+        child: GlassCard(onTap: onTap, color: active ? AppColors.brandSoft : null, child: col([ Wrap(spacing: 6, runSpacing: 6, children: [ TagPill(label: 'L${explanation.startLine}–${explanation.endLine}', tone: TagTone.neutral), hgap(),
             if (explanation.isPitfall) const TagPill(label: '⚠️ 坑点', tone: TagTone.brand) else const TagPill(label: '💡 人话解释', tone: TagTone.success), ]), vgap(),
-          t(explanation.plainText, AppTextStyles.body), ]))), );
+          t(explanation.plainText, AppTextStyles.body, max: 2), ]))), );
   }
 }
 

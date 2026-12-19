@@ -8,10 +8,10 @@ import '../models/models.dart';
 
 class AppState {
   const AppState({
-    this.likedIds = const {}, this.starredIds = const {}, this.savedIds = const {}, this.followedAuthors = const {'astral-sh', 'immich-app', 'excalidraw'},
+    this.likedIds = const {}, this.starredIds = const {}, this.savedIds = const {}, this.followedAuthors = const {},
     this.notes = const [], this.comments = const {}, this.wishes = const [], this.supportedWishIds = const {}, this.teamUps = const [], this.published = const [],
     this.joinedTeamUpIds = const {}, this.readMessageIds = const {}, this.myStarTags = const {}, this.votedBattle = const {},
-    this.githubConnected = false, this.onboardingSeen = false, this.userLogin = 'geek_user', this.userName = '小 github 叔',
+    this.githubConnected = false, this.onboardingSeen = false, this.userLogin = '', this.userName = '', this.githubPat = '',
     this.notesInitialized = false, this.wishesInitialized = false, this.teamUpsInitialized = false, this.commentsInitialized = false, });
 
   final Set<String> likedIds, starredIds, savedIds, followedAuthors, supportedWishIds, joinedTeamUpIds, readMessageIds;
@@ -22,18 +22,21 @@ class AppState {
   final List<Repo> published;
   final Map<String, String> myStarTags, votedBattle;
   final bool githubConnected, onboardingSeen, notesInitialized, wishesInitialized, teamUpsInitialized, commentsInitialized;
-  final String userLogin, userName;
+  final String userLogin, userName, githubPat;
+
+  /// 已登录：已连接且登录名非空。未登录不编造用户名、不假装关注了作者。
+  bool get isLoggedIn => githubConnected && userLogin.isNotEmpty;
 
   AppState copyWith({
     Set<String>? likedIds, Set<String>? starredIds, Set<String>? savedIds, Set<String>? followedAuthors, List<PrivateNote>? notes, Map<String, List<Comment>>? comments,
     List<WishItem>? wishes, Set<String>? supportedWishIds, List<TeamUpPost>? teamUps, List<Repo>? published, Set<String>? joinedTeamUpIds, Set<String>? readMessageIds,
-    Map<String, String>? myStarTags, Map<String, String>? votedBattle, bool? githubConnected, bool? onboardingSeen, String? userLogin, String? userName,
+    Map<String, String>? myStarTags, Map<String, String>? votedBattle, bool? githubConnected, bool? onboardingSeen, String? userLogin, String? userName, String? githubPat,
     bool? notesInitialized, bool? wishesInitialized, bool? teamUpsInitialized, bool? commentsInitialized, }) => AppState(
         likedIds: likedIds ?? this.likedIds, starredIds: starredIds ?? this.starredIds, savedIds: savedIds ?? this.savedIds, followedAuthors: followedAuthors ?? this.followedAuthors,
         notes: notes ?? this.notes, comments: comments ?? this.comments, wishes: wishes ?? this.wishes, supportedWishIds: supportedWishIds ?? this.supportedWishIds,
         teamUps: teamUps ?? this.teamUps, published: published ?? this.published, joinedTeamUpIds: joinedTeamUpIds ?? this.joinedTeamUpIds, readMessageIds: readMessageIds ?? this.readMessageIds,
         myStarTags: myStarTags ?? this.myStarTags, votedBattle: votedBattle ?? this.votedBattle, githubConnected: githubConnected ?? this.githubConnected,
-        onboardingSeen: onboardingSeen ?? this.onboardingSeen, userLogin: userLogin ?? this.userLogin, userName: userName ?? this.userName,
+        onboardingSeen: onboardingSeen ?? this.onboardingSeen, userLogin: userLogin ?? this.userLogin, userName: userName ?? this.userName, githubPat: githubPat ?? this.githubPat,
         notesInitialized: notesInitialized ?? this.notesInitialized, wishesInitialized: wishesInitialized ?? this.wishesInitialized,
         teamUpsInitialized: teamUpsInitialized ?? this.teamUpsInitialized, commentsInitialized: commentsInitialized ?? this.commentsInitialized, );
 }
@@ -43,7 +46,9 @@ class AppController extends Notifier<AppState> {
 
   void _persist() => LocalStore.writeJson('app_state', {
         'likedIds': state.likedIds.toList(), 'starredIds': state.starredIds.toList(), 'savedIds': state.savedIds.toList(), 'followedAuthors': state.followedAuthors.toList(),
-        'myStarTags': state.myStarTags, 'githubConnected': state.githubConnected, 'onboardingSeen': state.onboardingSeen, 'userLogin': state.userLogin, 'userName': state.userName, });
+        'myStarTags': state.myStarTags, 'githubConnected': state.githubConnected, 'onboardingSeen': state.onboardingSeen, 'userLogin': state.userLogin, 'userName': state.userName,
+        // PAT 仅存本机本地存储；不写日志、不上传服务器。
+        'githubPat': state.githubPat, });
 
   void _set(AppState next) {
     state = next;
@@ -58,7 +63,8 @@ class AppController extends Notifier<AppState> {
     state = state.copyWith( likedIds: setOf(raw['likedIds']), starredIds: setOf(raw['starredIds']), savedIds: setOf(raw['savedIds']),
       followedAuthors: raw['followedAuthors'] == null ? state.followedAuthors : setOf(raw['followedAuthors']), myStarTags: mapOf(raw['myStarTags']),
       githubConnected: raw['githubConnected'] == true, onboardingSeen: raw['onboardingSeen'] == true,
-      userLogin: (raw['userLogin'] as String?) ?? state.userLogin, userName: (raw['userName'] as String?) ?? state.userName, );
+      userLogin: (raw['userLogin'] as String?) ?? state.userLogin, userName: (raw['userName'] as String?) ?? state.userName,
+      githubPat: (raw['githubPat'] as String?) ?? state.githubPat, );
   }
 
   Set<String> _toggle(Set<String> src, String id) => src.contains(id) ? ({...src}..remove(id)) : {...src, id};
@@ -76,7 +82,28 @@ class AppController extends Notifier<AppState> {
     return next.contains(id);
   }
 
-  void connectGithub({String login = 'geek_user'}) => _set(state.copyWith(githubConnected: true, userLogin: login, onboardingSeen: true));
+  /// 用本机 PAT 登录：[login] 为 GitHub 用户名，[pat] 仅存本地存储，绝不打印日志。
+  void loginWithPat({required String login, String? name, String? pat}) {
+    final cleanLogin = login.trim();
+    if (cleanLogin.isEmpty) return;
+    _set(state.copyWith(
+      githubConnected: true,
+      onboardingSeen: true,
+      userLogin: cleanLogin,
+      userName: (name == null || name.trim().isEmpty) ? cleanLogin : name.trim(),
+      githubPat: (pat ?? '').trim(),
+    ));
+  }
+
+  /// 退出登录：清空登录名 / 昵称 / PAT，不保留连接态。
+  void logoutGithub() => _set(state.copyWith(githubConnected: false, userLogin: '', userName: '', githubPat: ''));
+
+  /// 兼容旧调用：新代码请走 [loginWithPat]。[login] 留空时不写入伪用户名。
+  void connectGithub({String login = ''}) => _set(state.copyWith(
+        githubConnected: true,
+        onboardingSeen: true,
+        userLogin: login.trim(),
+      ));
 
   // ---- 评论 ----
   void _ensureComments(String repoId) {

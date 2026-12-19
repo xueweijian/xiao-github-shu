@@ -48,6 +48,13 @@ class _FakeCoverService extends CoverImageService {
       result ?? const CoverImageResult(url: null, source: AiResultSource.fallback);
 }
 
+Scrollable _mainScroll(WidgetTester tester) => find
+    .byType(Scrollable)
+    .evaluate()
+    .map((e) => e.widget)
+    .whereType<Scrollable>()
+    .firstWhere((s) => s.axis == Axis.vertical);
+
 void main() {
   testWidgets('未配置 LLM 时不渲染「AI 种草工坊」入口卡片', (tester) async {
     await tester.pumpWidget(
@@ -73,7 +80,7 @@ void main() {
     expect(find.text('AI 种草工坊'), findsOneWidget);
   });
 
-  testWidgets('封面色块可选中；添加图片按钮弹演示 toast', (tester) async {
+  testWidgets('封面色块可选中；无演示图片按钮', (tester) async {
     await tester.pumpWidget(
       ProviderScope(child: const MaterialApp(home: PublishScreen())),
     );
@@ -88,13 +95,8 @@ void main() {
     await tester.tap(cover);
     await tester.pump();
 
-    // 点「＋ 添加图片」→ 演示 toast
-    final add = find.textContaining('添加图片');
-    await tester.ensureVisible(add);
-    await tester.tap(add);
-    await tester.pump();
-
-    expect(find.text('已添加 1 张图片（演示）'), findsOneWidget);
+    // 演示用的「添加图片」壳按钮已移除
+    expect(find.textContaining('添加图片'), findsNothing);
   });
 
   testWidgets('AI 封面远端成功：点击后展示远端封面图', (tester) async {
@@ -121,6 +123,19 @@ void main() {
     // 远端 URL 封面被展示在封面行里。
     final image = tester.widget<Image>(find.byType(Image).first);
     expect((image.image as NetworkImage).url, 'https://example.test/a.png');
+  });
+
+  testWidgets('发布主按钮可滚动到可见区域，不被悬浮底栏遮挡', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(child: const MaterialApp(home: PublishScreen())),
+    );
+    await tester.pump();
+
+    await tester.scrollUntilVisible(find.text('立即发布项目'), 200.0,
+        scrollable: find.byWidget(_mainScroll(tester)));
+    await tester.pump();
+
+    expect(find.text('立即发布项目'), findsOneWidget);
   });
 
   testWidgets('AI 封面失败回退：提示 toast，渐变封面仍然保留', (tester) async {

@@ -103,6 +103,16 @@ class ChipRow<T> extends StatelessWidget {
 /// 小号灰字提示行
 Widget hint(String text) => Padding(padding: const EdgeInsets.only(top: 4), child: t(text, AppTextStyles.tiny, max: 2));
 
+/// 标签横向流式换行容器：`Wrap(spacing: 8, runSpacing: 8)`，按宽度自动折行多列。
+/// 供各页面渲染标签集合；其他 agent 新页面请优先用本 helper，不要再用 Column 竖排标签。
+///
+/// [tags] 标签文案；[tone] 标签配色；[fontSize] 字号；[onTap] 可选点击回调（逐个标签同回调）。
+Widget tagWrap(List<String> tags, {TagTone tone = TagTone.neutral, double fontSize = 11, VoidCallback? onTap}) => Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [for (final t in tags) TagPill(label: t, tone: tone, fontSize: fontSize, onTap: onTap)],
+    );
+
 /// 状态标签（成功/品牌/中性），用于「已加入 / 已申请 / 已助力」这类
 Widget stateTag(bool done, String doneLabel, String todoLabel, {VoidCallback? onTodo, IconData? icon}) =>
     done ? TagPill(label: doneLabel, tone: TagTone.success) : Pill(label: todoLabel, icon: icon, onTap: onTodo, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), fontSize: 12);

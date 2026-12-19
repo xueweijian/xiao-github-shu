@@ -33,7 +33,7 @@ class _BlindboxScreenState extends ConsumerState<BlindboxScreen> with TickerProv
     setState(() { _opened = true; _shaking = false; });
   }
 
-  /// 演示态重抽：从备选池顺序切换下一个仓库，不出现虚构仓库。
+  /// 备选池重抽：从已有仓库顺序切换下一个，不出现虚构仓库。
   void _reroll() {
     final repos = ref.read(allReposProvider);
     if (repos.length < 2) return;
@@ -44,6 +44,7 @@ class _BlindboxScreenState extends ConsumerState<BlindboxScreen> with TickerProv
   @override Widget build(BuildContext context) {
     final repo = ref.watch(blindboxProvider);
     return SubPage( title: '叔的趣味广场', scroll: true,
+      padding: EdgeInsets.fromLTRB(AppSpacing.page, 4, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96),
       trailing: RoundIconButton(icon: Icons.search_rounded, label: '搜索', onTap: () => context.push('/search')),
       body: col([
         Center(child: AnimatedBuilder(animation: _shake, builder: (context, child) {
@@ -87,8 +88,7 @@ class _HeroCard extends ConsumerWidget {
         vgap(AppSpacing.md),
         Pill(label: '再抽一次', icon: Icons.casino_rounded, foreground: AppColors.ink, onTap: onReroll),
         vgap(AppSpacing.md),
-        row([ Text('已抽 14.8w 次', style: AppTextStyles.tiny.copyWith(color: white70)), hgap(AppSpacing.sm), Text('｜', style: AppTextStyles.tiny.copyWith(color: white70)), hgap(AppSpacing.sm),
-          Text('摸鱼指数', style: AppTextStyles.tiny.copyWith(color: white70)), hgap(4),
+        row([ Text('摸鱼指数', style: AppTextStyles.tiny.copyWith(color: white70)), hgap(4),
           row([for (var i = 0; i < 5; i++) const Icon(Icons.star_rounded, size: 13, color: Colors.amber)]) ]),
         vgap(AppSpacing.md),
         PrimaryButton(label: '去项目详情', icon: Icons.arrow_forward_rounded, colors: const [Color(0xFF1F2937), Color(0xFF111318)], onTap: () => context.push('/repo/${repo.id}')),
@@ -103,7 +103,7 @@ class _GossipCard extends StatelessWidget {
   final List<String> tags;
   @override Widget build(BuildContext context) => GlassCard( margin: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: col([
-          row([emojiTile(emoji, size: 36), hgap(AppSpacing.md), fill(col([t(title, AppTextStyles.bodyStrong, max: 2)])), Pill(label: '围观', icon: Icons.visibility_rounded, onTap: () => toast(context, '已围观（演示）'))]),
+          row([emojiTile(emoji, size: 36), hgap(AppSpacing.md), fill(col([t(title, AppTextStyles.bodyStrong, max: 2)]))]),
           vgap(AppSpacing.sm), t(summary, AppTextStyles.small, max: 2),
           vgap(AppSpacing.sm), row([t(meta, AppTextStyles.tiny), const Spacer()]),
           vgap(AppSpacing.xs), Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [for (final tag in tags) TagPill(label: '#$tag', fontSize: 10)]),

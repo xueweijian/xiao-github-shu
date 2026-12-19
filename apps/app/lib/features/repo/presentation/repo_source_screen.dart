@@ -67,10 +67,10 @@ class _RepoSourceScreenState extends ConsumerState<RepoSourceScreen> {
     comments.sort((a, b) => _order == _Sort.hot ? b.likes.compareTo(a.likes) : b.createdAt.compareTo(a.createdAt));
 
     return Scaffold(body: GradientBackground(child: SafeArea(child: Column(children: [ const AppTopBar(title: '源码与动态'), Expanded(child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, AppSpacing.xl), children: [ if (repo != null) ...[ SectionHeader(title: '📁 源码速览与动态', trailing: TextButton(
+        padding: EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.sm, AppSpacing.page, MediaQuery.of(context).padding.bottom + 96), children: [ if (repo != null) ...[ SectionHeader(title: '📁 源码速览与动态', trailing: TextButton(
               onPressed: () => context.push('/notes/editor?repo=${widget.repoId}'), child: Text('打开笔记编辑器', style: AppTextStyles.small.copyWith(color: AppColors.brandDeep)))), vgap(),
             GlassCard(onTap: () => _openRepo(repo), child: row([ const Icon(Icons.folder_rounded, size: 22, color: AppColors.brandDeep), hgap(AppSpacing.md),
-              col([t('查看 GitHub 仓库', AppTextStyles.bodyStrong), vgap(2), t(repo.fullName, AppTextStyles.tiny)]), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.inkTertiary), ])),
+              Expanded(child: col([t('查看 GitHub 仓库', AppTextStyles.bodyStrong, max: 2), vgap(2), t(repo.fullName, AppTextStyles.tiny, max: 2)])), const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.inkTertiary), ])),
             vgap(), card([t('最新提交 · ${formatRelativeTime(repo.updatedAt)}', AppTextStyles.small), vgap(), t(repo.summaryZh, AppTextStyles.tiny, max: 3)]), vgap(AppSpacing.lg),
             SectionHeader(title: '🔒 私密笔记', subtitle: '只有你自己能看到，自动跟随本仓库'), vgap(), card([
               TextField(controller: _titleController, decoration: const InputDecoration(hintText: '笔记标题', border: InputBorder.none), style: AppTextStyles.bodyStrong),
@@ -92,9 +92,9 @@ class _CommentItem extends ConsumerWidget {
 
   @override Widget build(BuildContext context, WidgetRef ref) {
     return Padding( padding: EdgeInsets.only(left: depth == 0 ? 0 : AppSpacing.xl, bottom: AppSpacing.sm), child: GlassCard(child: col([ row([
-          AppAvatar(text: comment.author.avatarText, colorIndex: comment.author.colorIndex, size: 32), hgap(AppSpacing.sm), col([
-            row([Text(comment.author.name, style: AppTextStyles.label), if (comment.isAuthor) ...[hgap(AppSpacing.xs), const TagPill(label: '作者', tone: TagTone.brand)]]),
-            t(formatRelativeTime(comment.createdAt), AppTextStyles.tiny), ]), ]), vgap(), t(comment.content, AppTextStyles.body, max: 6), vgap(),
+          AppAvatar(text: comment.author.avatarText, colorIndex: comment.author.colorIndex, size: 32), hgap(AppSpacing.sm), Expanded(child: col([
+            Wrap(spacing: 6, runSpacing: 6, children: [Text(comment.author.name, style: AppTextStyles.label), if (comment.isAuthor) ...[hgap(AppSpacing.xs), const TagPill(label: '作者', tone: TagTone.brand)]]),
+            t(formatRelativeTime(comment.createdAt), AppTextStyles.tiny), ])), ]), vgap(), t(comment.content, AppTextStyles.body, max: 6), vgap(),
         Semantics(button: true, label: '点赞评论', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => ref.read(appStateProvider.notifier).toggleCommentLike(repoId, comment.id),
           child: row([Icon(Icons.favorite_rounded, size: 15, color: AppColors.brand), hgap(AppSpacing.xs), t(formatCount(comment.likes), AppTextStyles.tiny)]))),
         for (final reply in comment.replies) ...[vgap(), _CommentItem(comment: reply, repoId: repoId, depth: depth + 1)], ])), );
